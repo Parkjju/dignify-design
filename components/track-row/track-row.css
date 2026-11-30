@@ -15,3 +15,6 @@
 .ds-track-row.is-disabled .ds-track-row__thumb .art { filter: grayscale(1); opacity: .4; }
 .ds-track-row.is-disabled .ds-track-row__text b, .ds-track-row.is-disabled .ds-track-row__text span { color: var(--color-text-tertiary); opacity: .6; }
 .ds-track-row.is-disabled .ds-track-row__select > i { opacity: .6; }
+/* 순서 끌기 손잡이 — 끄는 중인 행은 들려 보인다(.is-dragging) */
+.ds-track-row__handle { width: 44px; height: 44px; display: grid; place-items: center; font-size: 18px; color: var(--color-text-tertiary); cursor: grab; touch-action: none; }
+.ds-track-row.is-dragging { position: relative; z-index: 2; background: var(--color-background); border-radius: var(--radius-small); box-shadow: 0 8px 24px rgba(0,0,0,.12); }

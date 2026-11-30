@@ -6,3 +6,6 @@
 .ds-section--label h3 { font: var(--typography-label); color: var(--color-text-secondary); }
 .ds-section--date h3 { font-size: 12px; color: var(--color-text-tertiary); }
 .ds-section--caption h3 { font-size: 11px; color: var(--color-text-tertiary); }
+/* 다크 지면(Picks) — onDark */
+.ds-section.is-dark h3 { color: var(--color-text-on-dark); }
+.ds-section.is-dark a { font: var(--typography-callout); color: var(--color-pick-accent); cursor: pointer; }

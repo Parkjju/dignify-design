@@ -5,3 +5,5 @@
 .ds-nav__action { color: var(--color-brand); }
 .ds-nav__secondary { color: var(--color-text-secondary); }
 .ds-nav__action.is-disabled { color: var(--color-text-tertiary); }
+.ds-nav--leading { display: flex; gap: var(--spacing-x3); background: transparent; color: inherit; }
+.ds-nav--leading h1 { font: var(--typography-title2); flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

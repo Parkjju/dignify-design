@@ -1,0 +1,8 @@
+/* components/pick-track-row/pick-track-row.md */
+.ds-pick-track { display: flex; align-items: center; gap: var(--spacing-x3); padding: var(--spacing-x2-5) 0; color: var(--color-text-on-dark); cursor: pointer; }
+.ds-pick-track .art { width: 52px; height: 52px; border-radius: 10px; }
+.ds-pick-track__text { flex: 1; min-width: 0; }
+.ds-pick-track__text b { display: block; font: var(--typography-body-medium); }
+.ds-pick-track__text > span { display: block; margin-top: var(--spacing-x0-5); font: var(--typography-label); font-weight: 400; color: var(--color-text-on-dark-tertiary); }
+.ds-pick-track__more { width: 44px; height: 44px; flex: none; display: grid; place-items: center; font-size: 18px; color: var(--color-text-on-dark-secondary); }
+.ds-pick-track:active .art { opacity: .8; }

@@ -1,0 +1,30 @@
+/* components/pick-hero/pick-hero.md — 다크 지면(Picks) 전용 */
+.ds-pick-hero { position: relative; padding: 110px var(--spacing-x4) 0; display: flex; flex-direction: column; align-items: center; text-align: center; color: var(--color-text-on-dark); }
+/* 흐린 커버 배경 — 위에서 아래로 지면색에 녹는다 */
+.ds-pick-hero__bg { position: absolute; inset: -40px -40px auto; height: 470px; z-index: 0; filter: blur(40px) saturate(1.2); opacity: .7;
+  mask-image: linear-gradient(#000 40%, transparent); -webkit-mask-image: linear-gradient(#000 40%, transparent); }
+.ds-pick-hero > :not(.ds-pick-hero__bg) { position: relative; z-index: 1; }
+.ds-pick-hero__cover { width: 180px; height: 180px; border-radius: var(--radius-medium); box-shadow: 0 12px 32px rgba(0,0,0,.35); }
+.ds-pick-hero h2 { margin-top: var(--spacing-x5); font: var(--typography-title1); }
+.ds-pick-hero__meta { margin-top: var(--spacing-x1-5); font: var(--typography-body-small); color: var(--color-text-on-dark-secondary); display: flex; gap: var(--spacing-x1-5); }
+.ds-pick-hero__dot { color: var(--color-text-on-dark-tertiary); }
+/* 장르 칩 — 픽 곡 장르 전부, 넘치면 줄바꿈 + 가운데 정렬 */
+.ds-pick-hero__chips { margin-top: var(--spacing-x3); display: flex; flex-wrap: wrap; justify-content: center; gap: var(--spacing-x1-5); max-width: 300px; }
+.ds-pick-hero__chips span { height: 26px; padding: 0 var(--spacing-x2-5); border-radius: var(--radius-full); display: grid; place-items: center;
+  font: var(--typography-caption); color: var(--color-text-on-dark-secondary); background: var(--color-fill-on-dark-subtle); box-shadow: inset 0 0 0 1px var(--color-stroke-on-dark); }
+/* 한 줄 소개 — 3줄 + 더보기 */
+.ds-pick-hero__desc { margin-top: var(--spacing-x4); align-self: stretch; text-align: left; font: var(--typography-label); font-weight: 400; color: var(--color-text-on-dark-secondary); white-space: pre-line;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.ds-pick-hero__desc.is-open { display: block; }
+.ds-pick-hero__more { align-self: flex-start; margin-top: var(--spacing-x0-5); font: var(--typography-label); color: var(--color-text-on-dark); cursor: pointer; }
+/* 재생 줄 — 전체 재생(넓게) + 🔥 + 공유 */
+.ds-pick-hero__actions { margin-top: var(--spacing-x5); align-self: stretch; display: flex; gap: var(--spacing-x2); }
+.ds-pick-hero__play { flex: 1; width: auto; }
+.ds-pick-hero__play .ic { font-size: 14px; }
+.ds-pick-hero__btn { width: 56px; height: 56px; flex: none; border-radius: var(--radius-medium); display: grid; place-items: center; font-size: 18px; color: var(--color-icon-on-dark);
+  background: var(--color-fill-on-dark-subtle); cursor: pointer; transition: transform 160ms cubic-bezier(.23,1,.32,1), background-color 160ms ease-out; }
+.ds-pick-hero__btn:active { transform: scale(.94); }
+.ds-pick-hero__fire.is-on { background: var(--color-brand); }
+.ds-pick-hero__fire.is-static { opacity: .5; }
+.ds-pick-hero__fire.is-static:active { transform: none; }
+@media (prefers-reduced-motion: reduce) { .ds-pick-hero__btn { transition: none; } .ds-pick-hero__btn:active { transform: none; } }
