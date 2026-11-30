@@ -39,22 +39,25 @@ export function PicksScreen({ match = PICKS_MATCH, fresh = PICKS_NEW, scroll = 0
 // 전체보기 — match: 1열 큰 카드(페이지 10, 후보 11+면 같은 순서 반복) · new: 2열 그리드
 export function PicksAllScreen({ section = 'match', picks = PICKS_MATCH, scroll = 0, menu = null } = {}) {
   const body = section === 'match'
-    ? `<div style="display:flex;flex-direction:column;gap:24px;padding:8px 16px 48px">${picks.map(p => tile(p, 'wide')).join('')}</div>`
+    ? `<div style="display:flex;flex-direction:column;gap:28px;padding:8px 16px 48px">${picks.map(p => tile(p, 'wide')).join('')}</div>`
     : `<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px 12px;padding:8px 16px 48px">${picks.map(p => tile(p, 'grid')).join('')}</div>`
   return Device({ surface: 'dark', time: '12:56', battery: 41,
     children: Scroll({ top: 106, scroll, children: body }) + darkNav(section === 'match' ? '내 취향과 겹치는 Pick' : '새로 올라온 Pick'), overlay: menuLayer(menu) })
 }
 
-// 상세 — 자동재생 없음. 전체 재생 = 첫 곡부터, 곡 행 = 그 곡부터(피드 UI .pick). 아래: 에디터 「Dignify의 다른 픽」 · 주간 「지난 주간 추천」
+// 상세 — 자동재생 없음. 전체 재생 = 첫 곡부터, 곡 행 = 그 곡부터(피드 UI .pick). 아래: 에디터 「Dignify의 다른 픽」 · 주간 「지난 주간 추천」 · 유저 「@닉네임의 다른 픽」
 // speed·pause: 곡 행 마키 속도(pt/s)·멈춤(초) — 시안에서 조절 중
 export function PickDetailScreen({ pick = PICKS_MATCH[1], expanded = false, scroll = 0, others = [], speed = 30, pause = 1.5 } = {}) {
   const p = pick
   const hero = PickHero({ title: p.title, cover: p.cover, photo: p.photo, nickname: p.nickname, kind: p.kind, reactions: p.reactions, reacted: p.reacted, mine: p.mine, genres: p.genres, desc: p.desc, expanded })
   const tracks = `<div style="padding:28px 16px 0"><div style="font:var(--typography-label);font-weight:400;color:var(--color-text-on-dark-tertiary);padding-bottom:4px">${p.tracks.length}곡</div>
     ${p.tracks.map((t, i) => PickTrackRow({ ...t, delay: +(i * .6).toFixed(1), speed, pause })).join('')}</div>`
-  const more = p.kind !== 'user' && others.length ? `<div style="height:32px"></div>${SectionHeader({ title: p.kind === 'weekly' ? '지난 주간 추천' : 'Dignify의 다른 픽', onDark: true })}${rail(others)}` : ''
+  // 아래 「다른 픽」 — 140 카드 + 곡 수(Figma Pick 상세_스크롤). 유저 픽은 「@닉네임의 다른 픽」 + 전체보기
+  const moreTitle = { weekly: '지난 주간 추천', editor: 'Dignify의 다른 픽', user: `@${p.nickname}의 다른 픽` }[p.kind]
+  const more = others.length ? `<div style="height:32px"></div>${SectionHeader({ title: moreTitle, action: p.kind === 'user' ? '전체보기' : '', onDark: true })}
+    <div style="display:flex;gap:12px;overflow-x:auto;padding:12px 16px 0;scrollbar-width:none">${others.map(o => tile(o, 'mini')).join('')}</div>` : ''
   return Device({ surface: 'dark', time: '12:56', battery: 41,
-    children: Scroll({ scroll, children: `${hero}${tracks}${more}<div style="height:48px"></div>` }) + darkNav(p.title) })
+    children: Scroll({ scroll, children: `${hero}${tracks}${more}<div style="height:96px"></div>` }) + darkNav(p.title) })
 }
 
 export function PickPlayScreen({ track, chip = '록', hyped = true, nickname = 'digger_lover', index = 3, total = 12 } = {}) {
@@ -84,11 +87,11 @@ export function PickComposeScreen({ sections = [], selected = 3 } = {}) {
 const label = (t, top = 24) => `<div style="margin-top:${top}px;font:var(--typography-label);color:var(--color-text-secondary)">${t}</div>`
 export function PickSettingsScreen({ tracks = [], cover = '', title = '', desc = '', focus = '', fallback = 'wave to earth 외 2명' } = {}) {
   const bottom = focus ? Keyboard({ returnKey: '완료' }) : `<div style="padding:12px 16px 42px;border-top:1px solid rgba(0,0,0,.05)">${Button({ variant: 'primary', label: '올리기' })}</div>`
-  return composeSheet(`<div class="grabber"></div><div style="margin-top:4px">${NavBar({ title: '새 픽 설정' })}</div>
+  return composeSheet(`<div style="margin-top:10px">${NavBar({ title: '새 픽 설정' })}</div>
     <div style="flex:1;overflow:auto;padding:0 16px 24px;scrollbar-width:none">
       ${label('커버', 8)}<div style="margin-top:8px">${CoverOption({ art: cover || tracks[0]?.cover, edit: true, size: 96 })}</div>
-      <div style="margin-top:24px">${TextField({ label: '제목', value: title, placeholder: fallback, focused: focus === 'title' })}</div>
-      <div style="margin-top:20px">${TextField({ label: '한 줄 소개 (선택)', value: desc, placeholder: '예) 비 오는 날 퇴근길에 듣는 노래', focused: focus === 'desc', multiline: true })}</div>
+      <div style="margin-top:24px">${TextField({ label: '제목', value: title, placeholder: fallback, focused: focus === 'title', outline: true })}</div>
+      <div style="margin-top:20px">${TextField({ label: '한 줄 소개 (선택)', value: desc, placeholder: '예) 비 오는 날 퇴근길에 듣는 노래', focused: focus === 'desc', multiline: true, outline: true })}</div>
       ${label(`${tracks.length}곡`)}
       <div class="pick-order" style="margin-top:8px;display:flex;flex-direction:column;gap:6px">${tracks.map(t => TrackRow({ ...t, number: 0, handle: true })).join('')}</div>
     </div>${bottom}`)
@@ -99,13 +102,13 @@ export function PickSettingsScreen({ tracks = [], cover = '', title = '', desc =
 export function PickCoverScreen({ tracks = [], current = '', picked = '', photos = [], popup = false, toast = '' } = {}) {
   const shown = picked || current || tracks[0]?.cover
   const head = (t, action = '') => `<div style="display:flex;justify-content:space-between;align-items:center;padding:0 20px;margin-top:24px"><span style="font:var(--typography-label);color:var(--color-text-secondary)">${t}</span>${action ? `<span class="pick-cover-add" style="font:var(--typography-callout);color:var(--color-brand);cursor:pointer">${action}</span>` : ''}</div>`
-  const row = items => `<div style="display:flex;gap:12px;overflow-x:auto;padding:10px 20px 0;scrollbar-width:none">${items}</div>`
-  const albums = tracks.map(t => CoverOption({ art: t.cover, title: t.title, artist: t.artist, selected: picked === t.cover })).join('')
-  const mine = photos.length ? photos.map(ph => CoverOption({ art: ph, selected: picked === ph })).join('') : CoverOption({ add: true })
+  const row = items => `<div style="display:flex;gap:16px;overflow-x:auto;padding:10px 20px 0;scrollbar-width:none">${items}</div>`
+  const albums = tracks.map(t => CoverOption({ art: t.cover, title: t.title, artist: t.artist, selected: picked === t.cover, size: 72 })).join('')
+  const mine = photos.length ? photos.map(ph => CoverOption({ art: ph, selected: picked === ph, size: 72 })).join('') : CoverOption({ add: true, size: 72 })
   const blocked = popup ? PopupLayer({ mark: false, z: 95, title: '이 사진은 커버로 쓸 수 없어요', message: '다른 사람에게 불편을 줄 수 있는 내용이 감지됐어요. 다른 사진을 골라 주세요.', accept: '다른 사진 고르기', decline: '취소' }) : ''
   return Device({ surface: 'media', time: '12:58', battery: 41, status: 'light',
     children: '<div style="position:absolute;inset:0;background:var(--color-pick-background);transform:scale(.92) translateY(14px);border-radius:30px;opacity:.6"></div>',
-    overlay: Sheet({ kind: 'large', dim: false, children: `<div class="grabber"></div><div style="margin-top:4px">${NavBar({ title: '커버 고르기' })}</div>
+    overlay: Sheet({ kind: 'large', dim: false, children: `<div style="margin-top:10px">${NavBar({ title: '커버 고르기' })}</div>
       <div style="flex:1;overflow:auto;scrollbar-width:none">
         <i class="art ${shown}" style="width:240px;height:240px;margin:12px auto 0;border-radius:var(--radius-large);box-shadow:0 10px 28px rgba(0,0,0,.12)"></i>
         ${head('고른 곡의 앨범 커버')}${row(albums)}

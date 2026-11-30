@@ -19,7 +19,7 @@ const PAST_WEEKLY = [['w47', '11월 4주차 주간 추천', [T.farewell, T.frien
   .map(([id, title, tracks]) => ({ id, kind: 'weekly', title, nickname: 'Dignify', tracks, cover: tracks[0].cover, genres: ['인디'], reactions: 0, desc: '' }))
 
 const findPick = (s, id) => [...s.match, ...s.fresh, ...PAST_WEEKLY].find(p => p.id === id)
-const others = (s, p) => p.kind === 'weekly' ? PAST_WEEKLY.filter(x => x.id !== p.id) : p.kind === 'editor' ? s.match.filter(x => x.kind === 'editor' && x.id !== p.id) : []
+const others = (s, p) => p.kind === 'weekly' ? PAST_WEEKLY.filter(x => x.id !== p.id) : p.kind === 'editor' ? s.match.filter(x => x.kind === 'editor' && x.id !== p.id) : [...s.match, ...s.fresh].filter(x => x.kind === 'user' && x.nickname === p.nickname && x.id !== p.id)
 // 지금 화면에 깔린 픽 순서(카드 index → 픽)
 const shownPicks = s => s.screen === 'list' ? [...s.match.slice(0, 10), ...s.fresh.slice(0, 10)]
   : s.screen === 'all' ? (s.section === 'match' ? s.match : s.fresh)
