@@ -100,15 +100,19 @@ export const LeadSections = { name: '알림 탭 → 피드 앞 구간', args: { 
 export const MakePick = { name: '픽 만들기', args: { steps: [
   { screen: 'picks', note: '새 픽 버튼' },
   { screen: 'pick-compose', note: '좋아요한 곡에서 고르기, 검색도 가능' },
-  { screen: 'pick-compose-title', note: '비우면 자동 제목' },
-  { screen: 'picks', label: '올린 뒤', note: '목록 맨 위 + 알림 권유 팝업' },
+  { screen: 'pick-settings', note: '커버 · 제목(비우면 자동) · 한 줄 소개(선택) · 곡 순서 끌기' },
+  { screen: 'pick-cover', note: '커버 ✎ → 앨범 커버 또는 내 사진' },
+  { screen: 'pick-cover-blocked', note: '검수 차단(SafeSearch)' },
+  { screen: 'picks', label: '올린 뒤', args: { toast: 'pick-uploaded' }, note: '「새로 올라온 Pick」 맨 위 + 토스트 → 알림 권유 팝업' },
 ] } }
 
 export const ListenPick = { name: '픽 듣고 반응하기', args: { steps: [
   { screen: 'picks' },
-  { screen: 'pick-play', note: '커버 탭 → 풀스크린 줌' },
-  { screen: 'picks', label: '🔥 반응', args: { picks: [{ nickname: 'wavelover', time: '1시간 전', title: '국내 브릿팝 루키 🔥', covers: ['a-bigvoid', 'a-billann', 'a-truth'], trackCount: 10, reactions: 2, reacted: true }] } },
-  { screen: 'pick-menu', note: '··· → 신고·차단' },
+  { screen: 'picks-all-match', note: '「내 취향과 겹치는 Pick」 전체보기' },
+  { screen: 'pick-detail', note: '카드 탭 — 자동재생 없음' },
+  { screen: 'pick-play', note: '전체 재생 = 첫 곡부터, 곡 행 = 그 곡부터' },
+  { screen: 'picks-all-new', note: '「새로 올라온 Pick」 전체보기' },
+  { screen: 'pick-menu', note: '카드 길게 누르기 → 신고·차단' },
 ] } }
 
 export const MyTaste = { name: '내 취향 보기', args: { steps: [

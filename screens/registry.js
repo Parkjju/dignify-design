@@ -1,6 +1,6 @@
 // 화면 목록 — 스토리와 플로우 보드가 같이 쓴다. 기본값(args)을 여기서 한 번만 정한다.
 // 새 화면: 함수를 만들고 여기에 [id, 이름, 함수, 기본 args] 한 줄 추가 → 스토리·플로우에서 바로 쓸 수 있다.
-import { T, PICKS, CRATE, LIKED } from './data.js'
+import { T, PICKS, CRATE, LIKED, PICKS_MATCH, PICKS_NEW, MY_PHOTOS } from './data.js'
 import * as Feed from './feed.js'
 import * as Picks from './picks.js'
 import * as My from './my.js'
@@ -27,13 +27,18 @@ export const SCREENS = {
   'feed-coach-hyped': ['코치마크 · 좋아요함', Feed.FeedCoachScreen, { track: T.billann, gesture: 'hyped', handOffset: -18, captionBelow: 25, speed: 1 }],
   'feed-coach-swipe': ['코치마크 · 다음 곡', Feed.FeedCoachScreen, { track: T.billann, gesture: 'swipe-up', handOffset: -18, captionBelow: 25, speed: 1, hyped: true, peek: 32 }],
   'whats-new': ['새로운 기능', Feed.WhatsNewScreen, { track: T.cannons }],
-  'picks': ['Picks', Picks.PicksScreen, { picks: PICKS, scroll: 0 }],
+  'picks': ['Picks', Picks.PicksScreen, { scroll: 0, toast: '' }],
+  'picks-all-match': ['내 취향과 겹치는 Pick 전체보기', Picks.PicksAllScreen, { section: 'match', picks: PICKS_MATCH, scroll: 0 }],
+  'picks-all-new': ['새로 올라온 Pick 전체보기', Picks.PicksAllScreen, { section: 'new', picks: PICKS_NEW, scroll: 0 }],
+  'pick-detail': ['픽 상세', Picks.PickDetailScreen, { pick: PICKS_MATCH[1], expanded: false, scroll: 0, others: PICKS_MATCH.filter(p => p.kind === 'editor').slice(1) }],
   'pick-play': ['픽 재생', Picks.PickPlayScreen, { track: T.loveya, chip: '록', hyped: true, nickname: 'digger_lover', index: 3, total: 12 }],
-  'pick-menu': ['픽 메뉴', Picks.PickMenuScreen, { picks: PICKS, mine: false, nickname: 'wavelover' }],
+  'pick-menu': ['픽 메뉴(길게 누르기)', Picks.PickMenuScreen, { mine: false, nickname: 'wavelover' }],
   'pick-compose': ['새 픽 — 곡 고르기', Picks.PickComposeScreen, { selected: 3, sections: [
     { date: '2026년 10월 7일', tracks: [{ ...T.seasons, number: 1, playing: true }, { ...T.cheeky }, { ...T.bulssi, number: 2 }] },
     { date: '2026년 10월 5일', tracks: [{ ...T.bluff }, { ...T.always, number: 3 }, { ...T.fireworks }, { ...T.comedown }] }] }],
-  'pick-compose-title': ['새 픽 — 제목', Picks.PickComposeTitleScreen, { title: '', fallback: 'wave to earth 외 2명', tracks: [{ ...T.seasons, number: 1 }, { ...T.bulssi, number: 2 }, { ...T.always, number: 3 }] }],
+  'pick-settings': ['새 픽 설정', Picks.PickSettingsScreen, { tracks: [T.seasons, T.bulssi, T.always], cover: '', title: '', desc: '', focus: '', fallback: 'wave to earth 외 2명' }],
+  'pick-cover': ['커버 고르기', Picks.PickCoverScreen, { tracks: [T.seasons, T.bulssi, T.always], current: 'a-seasons', picked: 'ph-2', photos: MY_PHOTOS, popup: false }],
+  'pick-cover-blocked': ['커버 고르기 · 검수 차단', Picks.PickCoverScreen, { tracks: [T.seasons, T.bulssi, T.always], current: 'a-seasons', picked: '', photos: [], popup: true }],
   'my-page': ['마이페이지', My.MyPageScreen, { nickname: 'digger_lover', type: '🔁 충성파', following: true, scroll: 0 }],
   'notification-settings': ['마이 › 알림', My.NotificationSettingsScreen, { ad: true, night: true, permission: 'on', toast: '' }],
   'notification-settings-off': ['마이 › 알림 · 광고성 꺼짐', My.NotificationSettingsScreen, { ad: false, night: false, permission: 'on', toast: '' }],
