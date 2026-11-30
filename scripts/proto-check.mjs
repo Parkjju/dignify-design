@@ -1,6 +1,6 @@
 // 프로토타입을 눌러 가며 확인한다(CLAUDE.md 5번). npm run build 뒤에:
 //   ARGS='coach:!true' node scripts/proto-check.mjs <스토리 id> /tmp/out '<steps JSON>'  → /tmp/out-<이름>.png
-// step: ["click", 선택자, i?] | ["tap", 선택자, i?](pointerdown·up — 피드 프로토타입용) | ["dbl", 선택자] | ["swipe", "down"?](위로 끌기, down이면 아래로) | ["wheel", 선택자, deltaY] | ["drag", 선택자, 가로 px](마우스 끌기) | ["js", 식] | ["slow", 배속] | ["wait", ms] | ["shot", 이름] | ["shotnow", 이름] · ["clicknow", 선택자](기다리지 않고 바로)
+// step: ["click", 선택자, i?] | ["tap", 선택자, i?](pointerdown·up — 피드 프로토타입용) | ["dbl", 선택자] | ["hold", 선택자, i?](0.6초 길게 누르기) | ["swipe", "down"?](위로 끌기, down이면 아래로) | ["wheel", 선택자, deltaY] | ["drag", 선택자, 가로 px](마우스 끌기) | ["js", 식] | ["slow", 배속] | ["wait", ms] | ["shot", 이름] | ["shotnow", 이름] · ["clicknow", 선택자](기다리지 않고 바로)
 // storybook-static을 이 스크립트가 직접 띄운다(6008). python http.server는 모듈 요청이 몰리면 연결을 끊어(ERR_CONNECTION_RESET)
 // 「모듈을 가져오지 못함」이 가끔 났다. 프로필도 매번 지운다
 import { spawn } from 'node:child_process'
@@ -43,6 +43,8 @@ for (const [op, a, b = 0] of steps) {
   let r = 'ok'
   if (op === 'clicknow') { r = await fire(a, b, 'click'); if (r !== 'ok') console.log(op, a, r); continue }   // 기다리지 않음 — 닫힘 모션 캡처용
   if (op === 'click' || op === 'tap') r = await fire(a, b, op)
+  if (op === 'hold') { r = await js(`(() => { const e = document.querySelectorAll(${JSON.stringify(a)})[${b}]; if (!e) return 'NOT FOUND'; const r = e.getBoundingClientRect(), o = { bubbles: true, clientX: r.x + r.width / 2, clientY: r.y + r.height / 2 };
+    e.dispatchEvent(new PointerEvent('pointerdown', o)); setTimeout(() => { e.dispatchEvent(new PointerEvent('pointerup', o)); e.dispatchEvent(new MouseEvent('click', o)) }, 600); return 'ok' })()`); await sleep(650) }
   if (op === 'dbl') { r = await fire(a, 0, 'tap'); await sleep(80); r = await fire(a, 0, 'tap') }
   if (op === 'swipe') r = await js(`(() => { const e = document.querySelector('.sb-live'); const p = (t, y) => e.dispatchEvent(new PointerEvent(t, { bubbles: true, clientX: 200, clientY: y, pointerId: 1 }));
     const ys = ${a === 'down' ? '[150, 300, 550, 600]' : '[600, 450, 200, 150]'};

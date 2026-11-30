@@ -1,5 +1,6 @@
 // 흐름 프로토타입 공용 틀(Storybook 전용). 화면 함수에 상태를 넣어 그리고, 탭은 CSS 선택자로 받아 상태를 바꾼다 — 컴포넌트는 손대지 않는다.
-//   live({ init: args => 상태, view: (상태, args) => HTML | Element, taps: [[선택자, (상태, ctx) => 바꿀 값]] })
+//   live({ init: args => 상태, view: (상태, args) => HTML | Element, taps: [[선택자, (상태, ctx) => 바꿀 값]], holds: [[선택자, 핸들러]] })
+// - holds: 길게 누르기(0.5초). 형식은 taps와 같다. 길게 누른 뒤 손을 떼며 생기는 클릭은 무시한다. 8px 넘게 움직이면 취소
 // - taps는 위에서부터 처음 맞는 것 하나만. 핸들러가 undefined를 돌려주면 다음 선택자로 넘어간다(그 화면에서 안 쓰는 탭).
 // - 바꿀 값: 객체(합침) 또는 함수(상태 → 새 상태). ctx = { i: 같은 선택자 중 몇 번째, el, target: 실제로 누른 요소, later(ms, 바꿀 값), args }
 // - 화면 id(state.screen)가 그대로면 스크롤 위치를 지킨다(세로 .scroll + 가로 스크롤 줄). .scroll은 여기서만 실제로 스크롤된다.
@@ -8,7 +9,7 @@
 export const go = (s, screen, patch = {}) => ({ ...s, ...patch, screen, stack: [...(s.stack || []), s.screen] })
 export const back = (s, patch = {}) => s.stack?.length ? { ...s, ...patch, screen: s.stack.at(-1), stack: s.stack.slice(0, -1) } : s
 
-export function live({ init, view, taps = [] }) {
+export function live({ init, view, taps = [], holds = [] }) {
   return args => {
     const el = document.createElement('div')
     el.className = 'sb-live'
@@ -38,7 +39,25 @@ export function live({ init, view, taps = [] }) {
     el.addEventListener('pointermove', e => { if (!pan) return; const dx = e.clientX - pan.x; if (Math.abs(dx) > 5) panned = true; if (panned) pan.r.scrollLeft = pan.left - dx })
     el.addEventListener('pointerup', () => { pan = null })
     el.addEventListener('wheel', e => { const r = hrow(e.target); if (r && Math.abs(e.deltaY) > Math.abs(e.deltaX)) { r.scrollLeft += e.deltaY; e.preventDefault() } }, { passive: false })
+    // 길게 누르기
+    let hold = null, held = 0   // held: 길게 누르기가 끝난 시각 — 직후 0.4초 안의 클릭은 그 손 뗌이다
+    const unhold = () => { if (hold) clearTimeout(hold.t); hold = null }
+    el.addEventListener('pointerdown', e => {
+      held = 0; unhold()
+      for (const [sel, fn] of holds) {
+        const t = e.target.closest(sel)
+        if (!t || !el.contains(t)) continue
+        const i = [...el.querySelectorAll(sel)].indexOf(t)
+        hold = { x: e.clientX, y: e.clientY, t: setTimeout(() => { hold = null; const r = fn(s, { i, el: t, target: e.target, later, args }); if (r !== undefined) { held = Date.now(); set(r) } }, 500) }
+        return
+      }
+    })
+    el.addEventListener('pointermove', e => { if (hold && Math.hypot(e.clientX - hold.x, e.clientY - hold.y) > 8) unhold() })
+    el.addEventListener('pointerup', unhold)
+    el.addEventListener('pointercancel', unhold)
+    el.addEventListener('contextmenu', e => { if (holds.some(([sel]) => e.target.closest(sel))) e.preventDefault() })
     el.addEventListener('click', e => {
+      if (held && Date.now() - held < 400) { held = 0; return }
       if (panned) { panned = false; return }
       for (const [sel, fn] of taps) {
         const t = e.target.closest(sel)
