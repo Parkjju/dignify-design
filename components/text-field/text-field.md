@@ -16,3 +16,8 @@
 | 커서 | `color.brand` | `color.brand` |
 
 라벨 행(선택): 왼쪽 `typography.label` `textSecondary`, 오른쪽 글자 수 12 `textTertiary`(한도 도달 시 `destructive`).
+
+## 옵션 (Picks 1117)
+- `outline` — 흰 바탕(`color.background`) + 1pt `color.border` 테두리. 새 픽 설정의 제목·한 줄 소개(Figma 「새 픽 설정_기본」).
+- `focused` — 입력 중. 테두리가 1.5pt `color.brand`로 바뀐다(UT No.11).
+- `multiline` — 한 줄 소개처럼 여러 줄. 높이가 글자를 따라 늘어난다.

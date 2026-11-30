@@ -11,6 +11,7 @@ Picks 메인 두 섹션과 두 전체보기. 한 픽 = 커버 한 장 + 제목 (
 | `wide` | 「내 취향과 겹치는 Pick」 전체보기, 1열 | 1.7:1 커버 + 제목 2줄 + 정보줄 |
 | `grid` | 「새로 올라온 Pick」 전체보기, 2열 | 정사각 커버 + 제목 1줄 + 정보줄 |
 | `row` | 메인 「새로 올라온 Pick」 세로 목록 | 썸네일 + 제목 1줄 + 정보줄 + 🔥 |
+| `mini` | 상세 아래 「다른 픽」 가로 줄 | 140 정사각 + 제목 1줄 + 곡 수 |
 
 ## Anatomy
 ```
@@ -30,11 +31,11 @@ rail            wide                               row
 |---|---|
 | 커버 라운드 | `radius.medium` (row 썸네일은 `radius.small`) |
 | rail | 폭 185, 커버 185×185, 카드 간격 12, 제목 `typography.body` 2줄 |
-| wide | 높이 212(361 폭에서 1.7:1), 뒤 흐린 커버 blur 28, 제목 `typography.headline` 2줄(줄바꿈 가능) |
+| wide | 높이 212(361 폭에서 1.7:1), 뒤 흐린 커버 blur 28, 제목 `typography.body` 2줄(줄바꿈 가능) |
 | grid | 2열 간격 12, 정사각 커버, 제목 `typography.bodyMedium` 1줄 |
 | row | 썸네일 64, 간격 14, 제목 `typography.bodyMedium` 1줄 |
 | 정보줄 | 13 regular, `color.textOnDarkTertiary`, 1줄 말줄임 |
-| 🔥 | 원 36, `color.fillOnDarkSubtle`. 누름 = `color.brand` 채움. **숫자 없음** |
+| 🔥 | 원 32, `color.fillOnDarkSubtle`. 누름 = `color.brand` 채움. **숫자 없음** |
 
 ## 동작
 - 탭 = 픽 상세.
