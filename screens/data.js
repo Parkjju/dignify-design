@@ -54,7 +54,7 @@ export const PICKS_MATCH = [
   pick('w48', 'weekly', '11월 5주차 주간 추천', 'Dignify', [T.ohio, T.seasons, T.bigvoid, T.blame, T.shanty], ['록', '인디', 'R&B/소울'],
     { desc: '지난주에 좋아요한 곡을 바탕으로 고른 다섯 곡이에요.' }),
   pick('e12', 'editor', '모두가 사랑하는 밴드', 'Dignify', [...tr(2, 6), { ...T.farewell, title: 'Farewell to Arms! + Hymn for the Cradle (Live at Olympic Hall)', artist: '잔나비 (JANNABI) & The Seoul Philharmonic' }, ...tr(9, 5)], ['록', '인디', '힙합/랩', 'R&B/소울'],
-    { desc: '한 번쯤 들어 봤을 밴드들의, 한 번도 안 들어 봤을 곡. 공연장에서 떼창이 나오는 곡보다 앨범 B면에 숨어 있던 곡 위주로 골랐어요. 처음 듣는 사람도 두 번째 곡쯤에서 밴드 이름을 검색하게 될 거예요.' }),
+    { desc: '한 번쯤 들어 봤을 밴드들의, 한 번도 안 들어 봤을 곡. 공연장에서 떼창이 나오는 곡보다 앨범 B면에 숨어 있던 곡 위주로 골랐어요. 처음 듣는 사람도 두 번째 곡쯤에서 밴드 이름을 검색하게 될 거예요.\n이어폰보다는 스피커로, 볼륨은 조금 크게 들어 주세요.' }),
   pick('e11', 'editor', '오래 걷고 싶은 날 2줄까지도 됩니다! 그거보다 더 길면 말줄임', 'Dignify', tr(8, 8), ['인디', '록']),
   pick('e10', 'editor', '비 오는 날 틀어두는 실리카겔', 'Dignify', [T.bigvoid, ...tr(12, 6)], ['록']),
   pick('u31', 'user', '새벽 세 시의 시티팝', 'citynight', tr(15, 7), ['팝', 'R&B/소울'], { reactions: 41 }),

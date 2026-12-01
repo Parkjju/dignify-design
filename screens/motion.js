@@ -200,3 +200,12 @@ export function sheetMotion(el, old) {
     anim(box, { transform: 'none' }, { transform: 'translateY(110%)' }).onfinish = () => out.forEach(n => n.remove())
   }
 }
+
+// 글 펼치기(「더보기」) — 접힌 높이에서 전체 높이로 늘어나고, 늘어나는 동안 아래 내용이 같이 밀려 내려간다(UIView.animate 근사)
+//   node: 새로 그린 펼친 글 · from: 접혀 있던 높이(px, 다시 그리기 전에 잰 값)
+export function expandText(node, from) {
+  if (!node || !from || reduced()) return
+  const to = node.getBoundingClientRect().height
+  if (to <= from) return
+  node.animate([{ height: `${from}px`, overflow: 'hidden' }, { height: `${to}px`, overflow: 'hidden' }], { duration: 350, easing: EASE })
+}

@@ -6,7 +6,7 @@ import { live, go as goTo, back as backTo } from './live.js'
 // 뒤로 가면 그 화면으로 올 때 바꾼 값(pickId·section 등)도 되돌린다 — 상세 → 다른 픽 전체보기 → 다른 픽 상세 → 뒤로 × 2 = 처음 픽 상세
 const go = (s, id, patch = {}, how) => ({ ...goTo(s, id, patch, how), saved: [...(s.saved || []), Object.fromEntries(Object.keys(patch).map(k => [k, s[k]]))] })
 const back = (s, patch = {}) => s.stack?.length ? { ...backTo(s), ...(s.saved?.at(-1) || {}), ...patch, saved: (s.saved || []).slice(0, -1) } : s
-import { trackSwipe, toast, closePopup, DOUBLE_TAP } from './motion.js'
+import { trackSwipe, toast, closePopup, expandText, DOUBLE_TAP } from './motion.js'
 import { PicksScreen, PicksAllScreen, PickDetailScreen, PickPlayScreen, PickComposeScreen, PickSettingsScreen, PickCoverScreen } from './picks.js'
 import { T, PICKS_MATCH, PICKS_NEW, MY_PHOTOS } from './data.js'
 export default { title: 'Screens/2. Picks', parameters: { layout: 'centered' } }
@@ -117,7 +117,18 @@ const withInput = (box, s) => {
 const view = (s, a, { set }) => {
   const p = s.pickId && findPick(s, s.pickId)
   if (s.screen === 'play') return withSwipe(s, p, set)
-  if (s.screen === 'detail') return PickDetailScreen({ pick: p, expanded: s.expanded, others: others(s, p), speed: a.speed, pause: a.pause })
+  if (s.screen === 'detail') {
+    const box = document.createElement('div'); box.style.display = 'contents'
+    box.innerHTML = PickDetailScreen({ pick: p, expanded: s.expanded, others: others(s, p), speed: a.speed, pause: a.pause })
+    const from = s.descFrom; s.descFrom = 0
+    requestAnimationFrame(() => {
+      const d = box.querySelector('.ds-pick-hero__desc')
+      // 컴포넌트는 글자 폭으로 줄 수를 어림한다 — 그려 보니 3줄 안에 들어가면 「더보기」를 뺀다(앱은 실제 줄 수로 정함)
+      if (d && !s.expanded && d.scrollHeight <= d.clientHeight) { d.nextElementSibling?.matches('.ds-pick-hero__more') && d.nextElementSibling.remove(); d.classList.add('is-open') }
+      if (from) expandText(d, from)   // 「더보기」를 막 눌렀으면 접힌 높이에서 펼친다(motion.js) — 한 번만
+    })
+    return box
+  }
   if (s.screen === 'all') return PicksAllScreen({ section: s.section, picks: allPicks(s), menu: s.menu, title: s.section === 'user' ? moreTitle(findPick(s, s.fromPick)) : '' })
   if (s.screen === 'compose') return PickComposeScreen({ selected: s.chosen.length, sections: POOL.map(d => ({ ...d,
     tracks: d.tracks.map(t => ({ ...t, number: s.chosen.indexOf(t.cover) + 1, playing: s.playing === t.cover })) })) })
@@ -158,7 +169,7 @@ export const Picks = { name: 'Picks',
       ['.ds-pick-tile', (s, { el }) => { const p = pickAt(s, el); return p ? go(s, 'detail', { pickId: p.id, expanded: false }) : undefined }],
       ['.ds-button--fab', s => go(s, 'compose', { chosen: [], playing: '' }, 'sheet')],
       // 상세
-      ['.ds-pick-hero__more', () => ({ expanded: true })],
+      ['.ds-pick-hero__more', (s, { el }) => ({ expanded: true, descFrom: el.previousElementSibling?.getBoundingClientRect().height || 0 })],
       ['.ds-pick-hero__fire', s => { const p = findPick(s, s.pickId); return p.mine ? {} : patchPick(s, p.id, toggleFire) }],
       ['.ds-pick-hero__play', s => go(s, 'play', { track: 0, hyped: false, burst: false }, 'cover')],
       ['.ds-pick-hero__share, .ds-pick-track__more', () => ({})],
