@@ -52,9 +52,9 @@ export function PickDetailScreen({ pick = PICKS_MATCH[1], expanded = false, scro
   const hero = PickHero({ title: p.title, cover: p.cover, photo: p.photo, nickname: p.nickname, kind: p.kind, reactions: p.reactions, reacted: p.reacted, mine: p.mine, genres: p.genres, desc: p.desc, expanded })
   const tracks = `<div style="padding:28px 16px 0"><div style="font:var(--typography-label);font-weight:400;color:var(--color-text-on-dark-tertiary);padding-bottom:4px">${p.tracks.length}곡</div>
     ${p.tracks.map((t, i) => PickTrackRow({ ...t, delay: +(i * .6).toFixed(1), speed, pause })).join('')}</div>`
-  // 아래 「다른 픽」 — 140 카드 + 곡 수(Figma Pick 상세_스크롤) + 전체보기. 유저 픽은 「@닉네임의 다른 픽」
+  // 아래 「다른 픽」 — 140 카드 + 곡 수(Figma Pick 상세_스크롤) + 전체보기. 유저 픽은 「@닉네임의 다른 픽」, 다른 픽이 3개 이상일 때만 전체보기(적은데 전체보기가 있으면 오히려 비어 보인다 — 기획 피드백 2026-11-30)
   const moreTitle = { weekly: '지난 주간 추천', editor: 'Dignify의 다른 픽', user: `@${p.nickname}의 다른 픽` }[p.kind]
-  const more = others.length ? `<div style="height:32px"></div>${SectionHeader({ title: moreTitle, action: '전체보기', onDark: true })}
+  const more = others.length ? `<div style="height:32px"></div>${SectionHeader({ title: moreTitle, action: p.kind !== 'user' || others.length >= 3 ? '전체보기' : '', onDark: true })}
     <div style="display:flex;gap:12px;overflow-x:auto;padding:12px 16px 0;scrollbar-width:none">${others.map(o => tile(o, 'mini')).join('')}</div>` : ''
   return Device({ surface: 'dark', time: '12:56', battery: 41,
     children: Scroll({ scroll, children: `${hero}${tracks}${more}<div style="height:96px"></div>` }) + darkNav(p.title) })

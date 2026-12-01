@@ -71,6 +71,9 @@ export const PICKS_NEW = [
   pick('u35', 'user', '친구들이랑 드라이브', 'roadtrip', [T.friends, ...tr(9, 13)], ['팝', '힙합/랩'], { reactions: 25 }),
   pick('u34', 'user', '여름밤 시티팝', 'citynight', [T.intro, ...tr(16, 5)], ['팝'], { reactions: 0 }),
   pick('u33', 'user', '퍼플웨일 처음 듣는 사람', 'deepdiver', [T.billann, ...tr(5, 4)], ['인디']),
+  // 「@닉네임의 다른 픽」 전체보기 보기용 — citynight는 다른 픽 3개(전체보기 있음), moonbeat는 1개(없음)
+  pick('u32', 'user', '퇴근길 시티팝 B면', 'citynight', [T.truth, ...tr(7, 5)], ['팝', 'R&B/소울'], { reactions: 4 }),
+  pick('u30', 'user', '비트만 들어도 좋은 재즈힙합', 'moonbeat', [T.comedown, ...tr(11, 6)], ['재즈', '힙합/랩'], { reactions: 9 }),
 ]
 
 // 「내 사진」 — 내가 픽 커버로 올렸던 사진(서버, 최신순)
