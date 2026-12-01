@@ -3,7 +3,9 @@
 export function PickHero({ title = '모두가 사랑하는 밴드', cover = 'a-loveya', photo = '', nickname = 'digger_lover', kind = 'user', reactions = 300, reacted = false, mine = false,
   genres = ['인디', '록'], desc = '', expanded = false } = {}) {
   const user = kind === 'user'
-  const meta = user ? `@${nickname}<span class="ds-pick-hero__dot">·</span>${reactions}🔥` : 'Dignify'
+  // 🔥 수: 앱 반응 버블(PickListView.reactionBubble)과 같은 순서 — 이모지 앞, 숫자 뒤(semibold). 0이면 안 그린다
+  const count = reactions > 0 ? `<i class="ds-pick-hero__dot" aria-hidden="true"></i><span class="ds-pick-hero__fire-count" aria-label="🔥 ${reactions}개"><i aria-hidden="true">🔥</i>${reactions.toLocaleString('ko-KR')}</span>` : ''
+  const meta = user ? `<span>@${nickname}</span>${count}` : 'Dignify'
   const about = desc ? `<p class="ds-pick-hero__desc${expanded ? ' is-open' : ''}">${desc}</p>${expanded ? '' : '<span class="ds-pick-hero__more">더보기</span>'}` : ''
   const fire = user ? `<span class="ds-pick-hero__btn ds-pick-hero__fire${reacted ? ' is-on' : ''}${mine ? ' is-static' : ''}" aria-label="🔥 반응" aria-pressed="${reacted}">🔥</span>` : ''
   return `<section class="ds-pick-hero">

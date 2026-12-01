@@ -12,7 +12,7 @@
             │ 커버 180 │
             └──────────┘
           모두가 사랑하는 밴드          title1
-         @digger_lover · 300🔥          bodySmall, white 75%
+         @digger_lover  •  🔥 300        bodySmall, white 75% · 🔥 수 semibold white
            (인디) (록) (힙합/랩)        장르 칩 — 전부, 줄바꿈·가운데
   한 줄 소개 3줄까지…                   label regular, white 75%
   더보기
@@ -26,7 +26,8 @@
 | 커버 | 180×180, `radius.medium` |
 | 배경 | 같은 커버 blur 40, 70%, 아래로 마스크 |
 | 제목 | `typography.title1`, 위 `spacing.x5` |
-| 작성자·🔥 | `typography.bodySmall`, `color.textOnDarkSecondary` |
+| 작성자·🔥 | `typography.bodySmall`, `color.textOnDarkSecondary`. 사이 간격 `spacing.x2`, 구분점 3pt 원 `textOnDarkTertiary` |
+| 🔥 수 | 앱 반응 버블과 같은 순서: 🔥(13) 앞 + 숫자 semibold `textOnDark`, 숫자 폭 고정(tabular), 천 단위 쉼표. 0이면 구분점째 안 그림 |
 | 장르 칩 | 높이 26, 좌우 `spacing.x2-5`, `typography.caption`, `color.fillOnDarkSubtle` + `color.strokeOnDark` 1pt, 간격 `spacing.x1-5` |
 | 한 줄 소개 | `typography.label` regular, 3줄 말줄임 + 「더보기」(누르면 전부) |
 | 전체 재생 | `Button` primary(56, `radius.medium`), ▶ 14 |
