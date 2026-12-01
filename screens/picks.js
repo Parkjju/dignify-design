@@ -36,13 +36,13 @@ export function PicksScreen({ match = PICKS_MATCH, fresh = PICKS_NEW, scroll = 0
     overlay: fab + (toast ? `<div class="ds-toast-slot" style="bottom:155px">${Toast({ kind: toast, leaving: toastLeaving })}</div>` : '') + menuLayer(menu) })
 }
 
-// 전체보기 — match: 1열 큰 카드(페이지 10, 후보 11+면 같은 순서 반복) · new: 2열 그리드
-export function PicksAllScreen({ section = 'match', picks = PICKS_MATCH, scroll = 0, menu = null } = {}) {
+// 전체보기 — match: 1열 큰 카드(페이지 10, 후보 11+면 같은 순서 반복) · new·user: 2열 그리드. user = 상세 「@닉네임의 다른 픽」 전체보기(title로 제목)
+export function PicksAllScreen({ section = 'match', picks = PICKS_MATCH, scroll = 0, menu = null, title = '' } = {}) {
   const body = section === 'match'
     ? `<div style="display:flex;flex-direction:column;gap:28px;padding:8px 16px 48px">${picks.map(p => tile(p, 'wide')).join('')}</div>`
     : `<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px 12px;padding:8px 16px 48px">${picks.map(p => tile(p, 'grid')).join('')}</div>`
   return Device({ surface: 'dark', time: '12:56', battery: 41,
-    children: Scroll({ top: 106, scroll, children: body }) + darkNav(section === 'match' ? '내 취향과 겹치는 Pick' : '새로 올라온 Pick'), overlay: menuLayer(menu) })
+    children: Scroll({ top: 106, scroll, children: body }) + darkNav(title || (section === 'match' ? '내 취향과 겹치는 Pick' : '새로 올라온 Pick')), overlay: menuLayer(menu) })
 }
 
 // 상세 — 자동재생 없음. 전체 재생 = 첫 곡부터, 곡 행 = 그 곡부터(피드 UI .pick). 아래: 에디터 「Dignify의 다른 픽」 · 주간 「지난 주간 추천」 · 유저 「@닉네임의 다른 픽」

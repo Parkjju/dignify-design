@@ -30,6 +30,7 @@ export const SCREENS = {
   'picks': ['Picks', Picks.PicksScreen, { scroll: 0, toast: '' }],
   'picks-all-match': ['내 취향과 겹치는 Pick 전체보기', Picks.PicksAllScreen, { section: 'match', picks: PICKS_MATCH, scroll: 0 }],
   'picks-all-new': ['새로 올라온 Pick 전체보기', Picks.PicksAllScreen, { section: 'new', picks: PICKS_NEW, scroll: 0 }],
+  'picks-all-user': ['유저의 다른 픽 전체보기', Picks.PicksAllScreen, { section: 'user', picks: PICKS_NEW.filter(p => p.nickname === 'citynight'), title: '@citynight의 다른 픽', scroll: 0 }],
   'pick-detail': ['픽 상세', Picks.PickDetailScreen, { pick: PICKS_MATCH[1], expanded: false, scroll: 0, others: PICKS_MATCH.filter(p => p.kind === 'editor').slice(1) }],
   'pick-play': ['픽 재생', Picks.PickPlayScreen, { track: T.loveya, chip: '록', hyped: true, nickname: 'digger_lover', index: 3, total: 12 }],
   'pick-menu': ['픽 메뉴(길게 누르기)', Picks.PickMenuScreen, { mine: false, nickname: 'wavelover' }],
