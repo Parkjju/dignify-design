@@ -29,7 +29,7 @@
 | 작성자·🔥 | `typography.bodySmall`, `color.textOnDarkSecondary`. 사이 간격 `spacing.x2`, 구분점 3pt 원 `textOnDarkTertiary` |
 | 🔥 수 | 앱 반응 버블과 같은 순서: 🔥(13) 앞 + 숫자 semibold `textOnDark`, 숫자 폭 고정(tabular), 천 단위 쉼표. 0이면 구분점째 안 그림 |
 | 장르 칩 | 높이 26, 좌우 `spacing.x2-5`, `typography.caption`, `color.fillOnDarkSubtle` + `color.strokeOnDark` 1pt, 간격 `spacing.x1-5` |
-| 한 줄 소개 | `typography.label` regular, 3줄 말줄임 + 「더보기」(누르면 전부) |
+| 한 줄 소개 | `typography.label` regular, 3줄 말줄임 + 「더보기」(누르면 전부). **3줄을 넘을 때만** 「더보기」 — 짧은 소개는 그대로 다 보인다 |
 | 전체 재생 | `Button` primary(56, `radius.medium`), ▶ 14 |
 | 🔥·공유 | 56×56, `radius.medium`, `color.fillOnDarkSubtle`. 🔥 누름 = `color.brand` |
 
