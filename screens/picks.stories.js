@@ -130,7 +130,7 @@ export const Picks = { name: 'Picks',
   args: { myPhotos: false, upload: 'pass', genres: 0, speed: 30, pause: 1.5 },
   argTypes: {
     myPhotos: { name: '내 사진 있음', control: 'boolean', description: '전에 픽 커버로 올린 사진이 있는 유저인가(커버 고르기 「내 사진」)' },
-    upload: { name: '올리기 결과', options: ['pass', 'block', 'fail'], control: { type: 'inline-radio', labels: { pass: '통과', block: '차단', fail: '실패' } }, description: '새 픽 설정 「올리기」를 눌렀을 때 서버 결과. 차단 = 검수(SafeSearch) 차단 팝업 — 커버가 사진일 때만(「내 사진 있음」을 켜고 사진을 고른다) · 실패 = 「올리지 못했어요」 토스트. + · 추가는 OS 사진 앨범(시안 밖)이라 눌러도 아무 일 없음' },
+    upload: { name: '올리기 결과', options: ['pass', 'block', 'fail'], control: { type: 'inline-radio', labels: { pass: '통과', block: '차단', fail: '실패' } }, description: '새 픽 설정 「올리기」를 눌렀을 때 서버 결과. 차단 = 검수(SafeSearch) 차단 팝업(앱에선 새로 올린 사진 커버만 — 시안은 커버와 상관없이 보여 준다) · 실패 = 「올리지 못했어요」 토스트. + · 추가는 OS 사진 앨범(시안 밖)이라 눌러도 아무 일 없음' },
     genres: { name: '장르 수', control: { type: 'range', min: 0, max: 10, step: 1 }, description: '모든 픽의 장르 개수(0 = 샘플 그대로). 목록 정보줄은 최대 2개, 상세는 칩 전부(줄바꿈)' },
     speed: { name: '마키 속도(pt/s)', control: { type: 'range', min: 10, max: 80, step: 5 } },
     pause: { name: '마키 멈춤(초)', control: { type: 'range', min: 0.5, max: 3, step: 0.5 } },
@@ -178,8 +178,8 @@ export const Picks = { name: 'Picks',
       ['.ds-cover-opt', s => s.screen === 'settings' ? go(s, 'cover', { picked: '', popup: false }) : undefined],
       ['.ds-button--primary', (s, { args, later }) => {
         if (s.screen !== 'settings') return undefined
-        // 검수·업로드는 「올리기」 때 — 차단은 사진 커버만, 실패는 무엇이든
-        if (args.upload === 'block' && s.cover.startsWith('ph-')) return { popup: true }
+        // 검수·업로드는 「올리기」 때. 앱에선 새로 올린 사진 커버만 검수하지만, 시안은 OS 앨범(새 사진)을 못 그려서 「차단」이면 커버와 상관없이 막는다
+        if (args.upload === 'block') return { popup: true }
         if (args.upload === 'fail') return toast('upload-fail', later)
         const ts = order(s)
         const mine = { id: `u${Date.now()}`, kind: 'user', title: s.title || fallback(ts), nickname: ME, tracks: ts, cover: ts[0].cover, photo: s.cover.startsWith('ph-') ? s.cover : '',
