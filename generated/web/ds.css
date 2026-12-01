@@ -545,9 +545,12 @@ body.embed { padding: 0; background: transparent; }
   mask-image: linear-gradient(#000 40%, transparent); -webkit-mask-image: linear-gradient(#000 40%, transparent); }
 .ds-pick-hero > :not(.ds-pick-hero__bg) { position: relative; z-index: 1; }
 .ds-pick-hero__cover { width: 180px; height: 180px; border-radius: var(--radius-medium); box-shadow: 0 12px 32px rgba(0,0,0,.35); }
-.ds-pick-hero h2 { margin-top: var(--spacing-x5); font: var(--typography-title1); }
-.ds-pick-hero__meta { margin-top: var(--spacing-x1-5); font: var(--typography-body-small); color: var(--color-text-on-dark-secondary); display: flex; gap: var(--spacing-x1-5); }
-.ds-pick-hero__dot { color: var(--color-text-on-dark-tertiary); }
+.ds-pick-hero h2 { margin-top: var(--spacing-x5); font: var(--typography-title1); text-wrap: balance; }
+.ds-pick-hero__meta { margin-top: var(--spacing-x1-5); height: 20px; font: var(--typography-body-small); color: var(--color-text-on-dark-secondary); display: flex; align-items: center; gap: var(--spacing-x2); }
+/* 구분점 — 글자 「·」 대신 3pt 원(글꼴마다 높이가 달라 떠 보였다) */
+.ds-pick-hero__dot { width: 3px; height: 3px; border-radius: 50%; background: var(--color-text-on-dark-tertiary); }
+.ds-pick-hero__fire-count { display: inline-flex; align-items: center; gap: var(--spacing-x1); font-weight: 600; color: var(--color-text-on-dark); font-variant-numeric: tabular-nums; }
+.ds-pick-hero__fire-count > i { font-style: normal; font-size: 13px; line-height: 1; }
 /* 장르 칩 — 픽 곡 장르 전부, 넘치면 줄바꿈 + 가운데 정렬 */
 .ds-pick-hero__chips { margin-top: var(--spacing-x3); display: flex; flex-wrap: wrap; justify-content: center; gap: var(--spacing-x1-5); max-width: 300px; }
 .ds-pick-hero__chips span { height: 26px; padding: 0 var(--spacing-x2-5); border-radius: var(--radius-full); display: grid; place-items: center;
