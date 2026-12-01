@@ -24,8 +24,15 @@ const ME = 'digger_lover'
 const PAST_WEEKLY = [['w47', '11월 4주차 주간 추천', [T.farewell, T.friends, T.intro, T.lonely, T.findme]], ['w46', '11월 3주차 주간 추천', [T.truth, T.cannons, T.cheeky, T.bluff, T.always]]]
   .map(([id, title, tracks]) => ({ id, kind: 'weekly', title, nickname: 'Dignify', tracks, cover: tracks[0].cover, genres: ['인디'], reactions: 0, desc: '' }))
 
-const findPick = (s, id) => [...s.match, ...s.fresh, ...PAST_WEEKLY].find(p => p.id === id)
-const others = (s, p) => p.kind === 'weekly' ? PAST_WEEKLY.filter(x => x.id !== p.id) : p.kind === 'editor' ? s.match.filter(x => x.kind === 'editor' && x.id !== p.id) : [...s.match, ...s.fresh].filter(x => x.kind === 'user' && x.nickname === p.nickname && x.id !== p.id)
+const findPick = (s, id) => [...s.match, ...s.fresh, ...PAST_WEEKLY, ...(s.extras || [])].find(p => p.id === id)
+// 유저 픽 아래 「@닉네임의 다른 픽」 — Controls 「유저의 다른 픽 수」가 'sample'이 아니면 그 유저 픽을 N+1개로 맞춘다(모자라면 다른 픽을 빌려 이름만 바꿈)
+const userPicks = (s, nick) => { const real = [...s.match, ...s.fresh].filter(x => x.kind === 'user' && x.nickname === nick)
+  return s.otherN === 'sample' ? real : [...real, ...(s.extras || []).filter(x => x.nickname === nick)].slice(0, +s.otherN + 1) }
+const others = (s, p) => p.kind === 'weekly' ? PAST_WEEKLY.filter(x => x.id !== p.id) : p.kind === 'editor' ? s.match.filter(x => x.kind === 'editor' && x.id !== p.id)
+  : userPicks(s, p.nickname).filter(x => x.id !== p.id).slice(0, s.otherN === 'sample' ? 99 : +s.otherN)
+// 빌려 쓸 픽 — 닉네임마다 10개(id = x-닉네임-k)
+const extrasFor = (picks, n) => n === 'sample' ? [] : [...new Set(picks.filter(p => p.kind === 'user').map(p => p.nickname))]
+  .flatMap(nick => picks.filter(p => p.kind === 'user' && p.nickname !== nick).slice(0, 10).map((p, k) => ({ ...p, id: `x-${nick}-${k}`, nickname: nick, mine: false, reacted: false })))
 // 전체보기 목록 — match: 1번 · new: 2번 · user: 상세 「@닉네임의 다른 픽」 전체보기(그 픽을 뺀 같은 유저 픽, 최신순)
 const allPicks = s => s.section === 'match' ? s.match : s.section === 'new' ? s.fresh : others(s, findPick(s, s.fromPick))
 const moreTitle = p => ({ weekly: '지난 주간 추천', editor: 'Dignify의 다른 픽', user: `@${p.nickname}의 다른 픽` })[p.kind]
@@ -139,16 +146,17 @@ const view = (s, a, { set }) => {
 
 
 export const Picks = { name: 'Picks',
-  args: { myPhotos: false, upload: 'pass', genres: 0, speed: 30, pause: 1.5 },
+  args: { myPhotos: false, upload: 'pass', otherPicks: 'sample', genres: 0, speed: 30, pause: 1.5 },
   argTypes: {
     myPhotos: { name: '내 사진 있음', control: 'boolean', description: '전에 픽 커버로 올린 사진이 있는 유저인가(커버 고르기 「내 사진」)' },
     upload: { name: '올리기 결과', options: ['pass', 'block', 'fail'], control: { type: 'inline-radio', labels: { pass: '통과', block: '차단', fail: '실패' } }, description: '새 픽 설정 「올리기」를 눌렀을 때 서버 결과. 차단 = 검수(SafeSearch) 차단 팝업(앱에선 새로 올린 사진 커버만 — 시안은 커버와 상관없이 보여 준다) · 실패 = 「올리지 못했어요」 토스트. + · 추가는 OS 사진 앨범(시안 밖)이라 눌러도 아무 일 없음' },
+    otherPicks: { name: '유저의 다른 픽 수', options: ['sample', '0', '1', '2', '3', '4', '6', '10'], control: { type: 'select', labels: { sample: '샘플 그대로' } }, description: '유저 픽 상세 아래 「@닉네임의 다른 픽」 개수. 0 = 섹션 없음 · 1~2 = 전체보기 없음 · 3 이상 = 전체보기' },
     genres: { name: '장르 수', control: { type: 'range', min: 0, max: 10, step: 1 }, description: '모든 픽의 장르 개수(0 = 샘플 그대로). 목록 정보줄은 최대 2개, 상세는 칩 전부(줄바꿈)' },
     speed: { name: '마키 속도(pt/s)', control: { type: 'range', min: 10, max: 80, step: 5 } },
     pause: { name: '마키 멈춤(초)', control: { type: 'range', min: 0.5, max: 3, step: 0.5 } },
   },
   render: live({
-    init: a => ({ screen: 'list', match: withGenres(PICKS_MATCH, a.genres), fresh: withGenres(PICKS_NEW, a.genres), section: 'match', pickId: '', expanded: false, track: 0, hyped: false, burst: false, menu: null, toast: '',
+    init: a => ({ otherN: a.otherPicks ?? 'sample', extras: extrasFor([...PICKS_MATCH, ...PICKS_NEW], a.otherPicks ?? 'sample'), screen: 'list', match: withGenres(PICKS_MATCH, a.genres), fresh: withGenres(PICKS_NEW, a.genres), section: 'match', pickId: '', expanded: false, track: 0, hyped: false, burst: false, menu: null, toast: '',
       chosen: [], playing: '', order: [], cover: '', title: '', desc: '', focus: '', photos: a.myPhotos ? MY_PHOTOS : [], picked: '', popup: false }),
     view,
     holds: [
