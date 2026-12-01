@@ -2,6 +2,7 @@
 // 알림(푸시알림 기획 2026-11-12): 광고성 토글 = 저장 → 결과 토스트(끄면 야간도 꺼짐), 광고성 꺼진 채 야간 탭 = 「먼저 동의」 토스트, 기기 알림 권한(설정 전이면 무반응)
 // 추천 기준 곡(seed_picker_opened 1.0): 행 = 고르기/풀기(3곡이면 팝업), 장르 칩, ⓘ = 말풍선(2초·바깥 탭 닫힘), 트레이 커버·✕ = 빼기, 저장 = 바뀌면 활성
 import { live, go, back } from './live.js'
+import { toast, closePopup } from './motion.js'
 import { SCREENS } from './registry.js'
 import { MyPageScreen, NotificationSettingsScreen, DiggingProfileScreen, MyPicksScreen, HypeHistoryScreen, SeedPickerScreen, ArtistRequestsScreen, BlockedUsersScreen, SEED_FULL_HINTS } from './my.js'
 import { FeedScreen } from './feed.js'
@@ -15,7 +16,6 @@ const shown = s => s.genre === '전체' ? s.tracks : s.tracks.filter(t => t.genr
 const onSeed = f => (s, ctx) => s.screen === 'seed' ? f(s, ctx) : undefined
 const onAlerts = f => (s, ctx) => s.screen === 'alerts' ? f(s, ctx) : undefined
 // 결과 토스트: 3초 뒤 0.3초 페이드 아웃. 새 토스트가 뜨면 앞 타이머는 무시
-const toast = (kind, later) => { const id = Date.now(); later(3000, x => x.toastId === id ? { ...x, toastLeaving: true } : x); later(3300, x => x.toastId === id ? { ...x, toast: '' } : x); return { toast: kind, toastLeaving: false, toastId: id } }
 
 const view = (s, a) => ({
   my: () => MyPageScreen({ ...D('my-page'), following: s.following }),
@@ -53,7 +53,7 @@ export const My = { name: '마이',
       ['.ds-nav__side:first-child .glass-btn', s => back(s)],
       // 추천 기준 곡
       ['.device', onSeed((s, { target }) => s.tip && !target.closest('.ic-info-circle') ? { tip: 0 } : undefined)],   // 말풍선은 바깥을 누르면 닫힌다. ⓘ를 다시 누르면 2초를 다시 센다
-      ['.ds-popup .ds-button, .dim', onSeed((s, { later, args }) => s.popup === true ? (later(args.os === 'android' ? 150 : 200, { popup: false }), { popup: 'leaving' }) : {})],
+      ['.ds-popup .ds-button, .dim', onSeed((s, { later, args }) => s.popup === true ? closePopup(later, args.os) : {})],
       ['.ic-info-circle', onSeed((s, { later }) => { const tip = Date.now(); later(2200, x => x.tip === tip ? { ...x, tip: 0 } : x); return { tip } })],
       ['.ds-filter-chip', onSeed((s, { el }) => ({ genre: el.textContent }))],
       ['.ds-track-row', onSeed((s, { i }) => {

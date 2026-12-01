@@ -8,6 +8,7 @@
 //   push-pick · push-release  알림 탭으로 들어온 피드 앞 구간(이번 주 추천 / 좋아요한 아티스트의 신곡)
 // 탭바 Feed·My로 오가며 상태가 이어지는지 본다. 처음부터 다시: Controls 값을 바꾼다.
 import { live, go, back } from './live.js'
+import { toast } from './motion.js'
 import { FeedLive } from './feed-live.js'
 import { MyPageScreen, NotificationSettingsScreen } from './my.js'
 import { PicksScreen } from './picks.js'
@@ -23,7 +24,6 @@ const START = {
   'push-pick': { ads: { ad: true, permission: 'on' }, feed: { lead: 'pick' } },
   'push-release': { ads: { ad: true, permission: 'on' }, feed: { lead: 'release' } },
 }
-const toast = (kind, later) => { const id = Date.now(); later(3000, x => x.toastId === id ? { ...x, toastLeaving: true } : x); later(3300, x => x.toastId === id ? { ...x, toast: '' } : x); return { toast: kind, toastLeaving: false, toastId: id } }
 const onAlerts = f => (s, ctx) => s.screen === 'alerts' ? f(s, ctx) : undefined
 
 export const Consent = { name: '광고성 알림',

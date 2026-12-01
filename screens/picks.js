@@ -28,12 +28,12 @@ const menuLayer = m => m ? `<div class="dim" style="background:rgba(0,0,0,.45)">
 const darkNav = title => `<div style="position:absolute;top:54px;inset-inline:0;z-index:50"><div style="position:absolute;inset:-54px 0 -14px;background:linear-gradient(color-mix(in srgb,var(--color-pick-background) 70%,transparent),transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);mask-image:linear-gradient(#000 75%,transparent);-webkit-mask-image:linear-gradient(#000 75%,transparent)"></div><div style="position:relative">${NavBar({ title, leading: true })}</div></div>`
 
 // 메인 — 1번 「내 취향과 겹치는 Pick」(가로, 최대 10) + 2번 「새로 올라온 Pick」(세로, 최신 10). 1번에 나온 픽은 2번에서 뺀다(서버)
-export function PicksScreen({ match = PICKS_MATCH, fresh = PICKS_NEW, scroll = 0, menu = null, toast = '' } = {}) {
+export function PicksScreen({ match = PICKS_MATCH, fresh = PICKS_NEW, scroll = 0, menu = null, toast = '', toastLeaving = false } = {}) {
   return Device({ surface: 'dark', time: '12:56', battery: 41, tab: 'picks',
     children: Scroll({ top: 62, scroll, children: `${SectionHeader({ title: '내 취향과 겹치는 Pick', action: '전체보기', onDark: true })}${rail(match.slice(0, 10))}
       <div style="height:32px"></div>${SectionHeader({ title: '새로 올라온 Pick', action: '전체보기', onDark: true })}
       <div style="display:flex;flex-direction:column;gap:16px;padding:14px 16px 160px">${fresh.slice(0, 10).map(p => tile(p, 'row')).join('')}</div>` }),
-    overlay: fab + (toast ? `<div class="ds-toast-slot" style="bottom:155px">${Toast({ kind: toast })}</div>` : '') + menuLayer(menu) })
+    overlay: fab + (toast ? `<div class="ds-toast-slot" style="bottom:155px">${Toast({ kind: toast, leaving: toastLeaving })}</div>` : '') + menuLayer(menu) })
 }
 
 // 전체보기 — match: 1열 큰 카드(페이지 10, 후보 11+면 같은 순서 반복) · new: 2열 그리드
@@ -60,8 +60,8 @@ export function PickDetailScreen({ pick = PICKS_MATCH[1], expanded = false, scro
     children: Scroll({ scroll, children: `${hero}${tracks}${more}<div style="height:96px"></div>` }) + darkNav(p.title) })
 }
 
-export function PickPlayScreen({ track, chip = '록', hyped = true, nickname = 'digger_lover', index = 3, total = 12 } = {}) {
-  return Device({ surface: 'media', children: `<div style="position:absolute;inset:0">${FeedTrack({ ...track, chip, hyped, height: 852, top: 118, bottom: 106 })}</div>
+export function PickPlayScreen({ track, chip = '록', hyped = true, burst = false, nickname = 'digger_lover', index = 3, total = 12 } = {}) {
+  return Device({ surface: 'media', children: `<div style="position:absolute;inset:0">${FeedTrack({ ...track, chip, hyped, burst, height: 852, top: 118, bottom: 106 })}</div>
     <div style="position:absolute;top:54px;inset-inline:0;z-index:10">${FeedHeader({ pick: true, context: `${nickname === 'Dignify' ? nickname : '@' + nickname}의 픽 ${index}/${total}` })}</div>` })
 }
 
@@ -98,14 +98,14 @@ export function PickSettingsScreen({ tracks = [], cover = '', title = '', desc =
 }
 
 // 커버 고르기 — 위 큰 미리보기 · 고른 곡의 앨범 커버 · 내 사진(내가 픽 커버로 올렸던 사진, 최신순) · 아래 확인 줄
-// current: 들어올 때의 커버 · picked: 여기서 고른 칸('' = 아직 안 고름 — 테두리 없음) · popup: 검수 차단 팝업 · toast: 일반 실패
-export function PickCoverScreen({ tracks = [], current = '', picked = '', photos = [], popup = false, toast = '' } = {}) {
+// current: 들어올 때의 커버 · picked: 여기서 고른 칸('' = 아직 안 고름 — 테두리 없음) · popup: 검수 차단 팝업(false | true | 'leaving' 닫히는 중) · toast: 일반 실패
+export function PickCoverScreen({ tracks = [], current = '', picked = '', photos = [], popup = false, toast = '', toastLeaving = false } = {}) {
   const shown = picked || current || tracks[0]?.cover
   const head = (t, action = '') => `<div style="display:flex;justify-content:space-between;align-items:center;padding:0 20px;margin-top:24px"><span style="font:var(--typography-label);color:var(--color-text-secondary)">${t}</span>${action ? `<span class="pick-cover-add" style="font:var(--typography-callout);color:var(--color-brand);cursor:pointer">${action}</span>` : ''}</div>`
   const row = items => `<div style="display:flex;gap:16px;overflow-x:auto;padding:10px 20px 0;scrollbar-width:none">${items}</div>`
   const albums = tracks.map(t => CoverOption({ art: t.cover, title: t.title, artist: t.artist, selected: picked === t.cover, size: 72 })).join('')
   const mine = photos.length ? photos.map(ph => CoverOption({ art: ph, selected: picked === ph, size: 72 })).join('') : CoverOption({ add: true, size: 72 })
-  const blocked = popup ? PopupLayer({ mark: false, z: 95, title: '이 사진은 커버로 쓸 수 없어요', message: '다른 사람에게 불편을 줄 수 있는 내용이 감지됐어요. 다른 사진을 골라 주세요.', accept: '다른 사진 고르기', decline: '취소' }) : ''
+  const blocked = popup ? PopupLayer({ mark: false, z: 95, leaving: popup === 'leaving', title: '이 사진은 커버로 쓸 수 없어요', message: '다른 사람에게 불편을 줄 수 있는 내용이 감지됐어요. 다른 사진을 골라 주세요.', accept: '다른 사진 고르기', decline: '취소' }) : ''
   return Device({ surface: 'media', time: '12:58', battery: 41, status: 'light',
     children: '<div style="position:absolute;inset:0;background:var(--color-pick-background);transform:scale(.92) translateY(14px);border-radius:30px;opacity:.6"></div>',
     overlay: Sheet({ kind: 'large', dim: false, children: `<div style="margin-top:10px">${NavBar({ title: '커버 고르기' })}</div>
@@ -115,5 +115,5 @@ export function PickCoverScreen({ tracks = [], current = '', picked = '', photos
         ${head('내 사진', photos.length ? '추가' : '')}${row(mine)}
       </div>
       <div style="display:flex;align-items:center;gap:14px;padding:12px 20px 42px;border-top:1px solid rgba(0,0,0,.06)"><span style="flex:1;font:var(--typography-body);color:var(--color-text-primary)">${shown.startsWith('ph-') ? '사진으로 커버 설정' : '앨범으로 커버 설정'}</span>${Button({ variant: 'small', label: '확인' })}</div>` })
-      + (toast ? `<div class="ds-toast-slot" style="bottom:110px">${Toast({ kind: toast })}</div>` : '') + blocked })
+      + (toast ? `<div class="ds-toast-slot" style="bottom:110px">${Toast({ kind: toast, leaving: toastLeaving })}</div>` : '') + blocked })
 }

@@ -1,8 +1,9 @@
 // Picks (1117) — 프로토타입 하나로 직접 해 본다(screens/live.js).
 // 메인: 카드 탭 = 픽 상세, 길게 누르기 = 메뉴(주간·에디터 제외), 🔥 = 반응, 전체보기 = 섹션 목록
-// 상세: 더보기 · 🔥 · 전체 재생(첫 곡부터) · 곡 행(그 곡부터) — 재생 화면 탭 = 다음 곡, ✕ = 닫기
+// 상세: 더보기 · 🔥 · 전체 재생(첫 곡부터) · 곡 행(그 곡부터) — 재생 화면은 피드와 같은 모션(motion.js): 위로 끌기·휠 = 다음 곡, 아래로 = 이전 곡, 더블탭·하트 = 좋아요, ✕ = 닫기
 // 새 픽: 곡 고르기 → 다음 → 새 픽 설정(커버 ✎ → 커버 고르기 · 제목·한 줄 소개 탭 = 입력, 키보드 탭 = 예시 입력 · ≡ 끌기 = 순서) → 올리기
 import { live, go, back } from './live.js'
+import { trackSwipe, toast, closePopup, DOUBLE_TAP } from './motion.js'
 import { PicksScreen, PicksAllScreen, PickDetailScreen, PickPlayScreen, PickComposeScreen, PickSettingsScreen, PickCoverScreen } from './picks.js'
 import { T, PICKS_MATCH, PICKS_NEW, MY_PHOTOS } from './data.js'
 export default { title: 'Screens/2. Picks', parameters: { layout: 'centered' } }
@@ -57,22 +58,45 @@ const withDrag = (html, set) => {
   return box
 }
 
+// 픽 재생 — 피드와 같은 곡 넘기기·더블탭 좋아요(motion.js). 픽 곡 목록은 끝에서 처음으로 이어진다
+const playScreen = (s, p, track = s.track, extra = {}) => { const n = p.tracks.length, j = ((track % n) + n) % n
+  return PickPlayScreen({ track: p.tracks[j], chip: p.genres[0], nickname: p.kind === 'user' ? p.nickname : 'Dignify', index: j + 1, total: n, hyped: false, ...extra }) }
+let lastUp = 0
+const withSwipe = (s, p, set) => {
+  const box = document.createElement('div'); box.style.touchAction = 'none'
+  box.innerHTML = playScreen(s, p, s.track, { hyped: s.hyped, burst: s.burst })
+  const swipe = trackSwipe(box, {
+    can: () => true, skip: '.ds-feed-header, .ds-feed-track__act, .ds-feed-track__hype',
+    layer: dir => playScreen(s, p, s.track + dir),
+    done: dir => set(st => ({ ...st, track: st.track + dir, hyped: false, burst: false })),
+  })
+  box.addEventListener('pointerup', e => {
+    if (swipe.busy()) return
+    const now = performance.now()
+    if (swipe.release(now) || e.target.closest('.ds-feed-header, .ds-feed-track__act, .ds-feed-track__hype')) return
+    const dbl = now - lastUp < DOUBLE_TAP
+    lastUp = dbl ? 0 : now
+    if (dbl) set(st => ({ ...st, hyped: !st.hyped, burst: !st.hyped }))
+  })
+  return box
+}
+
 const view = (s, a, { set }) => {
   const p = s.pickId && findPick(s, s.pickId)
-  if (s.screen === 'play') return PickPlayScreen({ track: p.tracks[s.track % p.tracks.length], chip: p.genres[0], hyped: s.hyped, nickname: p.kind === 'user' ? p.nickname : 'Dignify', index: s.track % p.tracks.length + 1, total: p.tracks.length })
+  if (s.screen === 'play') return withSwipe(s, p, set)
   if (s.screen === 'detail') return PickDetailScreen({ pick: p, expanded: s.expanded, others: others(s, p), speed: a.speed, pause: a.pause })
   if (s.screen === 'all') return PicksAllScreen({ section: s.section, picks: s.section === 'match' ? s.match : s.fresh, menu: s.menu })
   if (s.screen === 'compose') return PickComposeScreen({ selected: s.chosen.length, sections: POOL.map(d => ({ ...d,
     tracks: d.tracks.map(t => ({ ...t, number: s.chosen.indexOf(t.cover) + 1, playing: s.playing === t.cover })) })) })
   if (s.screen === 'settings') return withDrag(PickSettingsScreen({ tracks: order(s), cover: s.cover, title: s.title, desc: s.desc, focus: s.focus, fallback: fallback(order(s)) }), set)
-  if (s.screen === 'cover') return PickCoverScreen({ tracks: order(s), current: s.cover || order(s)[0].cover, picked: s.picked, photos: s.photos, popup: s.popup, toast: s.coverToast })
-  return PicksScreen({ match: s.match, fresh: s.fresh, menu: s.menu, toast: s.toast })
+  if (s.screen === 'cover') return PickCoverScreen({ tracks: order(s), current: s.cover || order(s)[0].cover, picked: s.picked, photos: s.photos, popup: s.popup, toast: s.coverToast, toastLeaving: s.coverToastLeaving })
+  return PicksScreen({ match: s.match, fresh: s.fresh, menu: s.menu, toast: s.toast, toastLeaving: s.toastLeaving })
 }
 
 // + / 추가 = 기기 사진 고르기(시스템 화면은 건너뜀) → 업로드 → 검수
 const upload = (s, a, later) => {
   if (a.upload === 'block') return { popup: true }
-  if (a.upload === 'fail') { later(2500, { coverToast: '' }); return { coverToast: 'upload-fail' } }
+  if (a.upload === 'fail') return toast('upload-fail', later, 'coverToast')
   const ph = PHOTOS.find(x => !s.photos.includes(x)) || 'ph-5'
   return { photos: [ph, ...s.photos], picked: ph }
 }
@@ -86,7 +110,7 @@ export const Picks = { name: 'Picks',
     pause: { name: '마키 멈춤(초)', control: { type: 'range', min: 0.5, max: 3, step: 0.5 } },
   },
   render: live({
-    init: a => ({ screen: 'list', match: PICKS_MATCH, fresh: PICKS_NEW, section: 'match', pickId: '', expanded: false, track: 0, hyped: false, menu: null, toast: '',
+    init: a => ({ screen: 'list', match: PICKS_MATCH, fresh: PICKS_NEW, section: 'match', pickId: '', expanded: false, track: 0, hyped: false, burst: false, menu: null, toast: '',
       chosen: [], playing: '', order: [], cover: '', title: '', desc: '', focus: '', photos: a.myPhotos ? MY_PHOTOS : [], picked: '', popup: false, coverToast: '' }),
     view,
     holds: [
@@ -95,13 +119,12 @@ export const Picks = { name: 'Picks',
     taps: [
       // 픽 재생
       ['.ds-feed-header__close', s => s.screen === 'play' ? back(s) : undefined],
-      ['.ds-feed-track__hype', s => s.screen === 'play' ? { hyped: !s.hyped } : undefined],
-      ['.ds-feed-track', s => s.screen === 'play' ? { track: s.track + 1, hyped: false } : undefined],
+      ['.ds-feed-track__hype', s => s.screen === 'play' ? { hyped: !s.hyped, burst: !s.hyped } : undefined],
       // 길게 누르기 메뉴 — 어느 줄이든 닫힌다(신고·차단·수정·삭제는 기존 앱 로직, 시안 범위 밖)
       ['.ds-menu-sheet__row, .ds-menu-sheet__cancel, .dim', s => s.menu ? { menu: null } : undefined],
       // 커버 고르기 — 검수 차단 팝업
-      ['.ds-popup .ds-button--primary', (s, { args, later }) => s.popup ? { popup: false, ...upload(s, { ...args, upload: 'pass' }, later) } : undefined],
-      ['.ds-popup__decline', s => s.popup ? { popup: false } : undefined],
+      ['.ds-popup .ds-button--primary', (s, { args, later }) => s.popup === true ? closePopup(later, 'ios', x => ({ ...x, popup: false, ...upload(x, { ...args, upload: 'pass' }, later) })) : s.popup ? {} : undefined],
+      ['.ds-popup__decline', (s, { later }) => s.popup === true ? closePopup(later) : s.popup ? {} : undefined],
       // 메인·전체보기
       ['.ds-section a', (s, { i }) => s.screen === 'list' ? go(s, 'all', { section: i ? 'new' : 'match' }) : undefined],
       ['.ds-pick-tile__fire', (s, { el }) => { const p = pickAt(s, el); return p && !p.mine ? patchPick(s, p.id, toggleFire) : {} }],
@@ -110,9 +133,9 @@ export const Picks = { name: 'Picks',
       // 상세
       ['.ds-pick-hero__more', () => ({ expanded: true })],
       ['.ds-pick-hero__fire', s => { const p = findPick(s, s.pickId); return p.mine ? {} : patchPick(s, p.id, toggleFire) }],
-      ['.ds-pick-hero__play', s => go(s, 'play', { track: 0, hyped: false })],
+      ['.ds-pick-hero__play', s => go(s, 'play', { track: 0, hyped: false, burst: false })],
       ['.ds-pick-hero__share, .ds-pick-track__more', () => ({})],
-      ['.ds-pick-track', (s, { i }) => go(s, 'play', { track: i, hyped: false })],
+      ['.ds-pick-track', (s, { i }) => go(s, 'play', { track: i, hyped: false, burst: false })],
       // 새 픽 — 곡 고르기
       ['.ds-nav__secondary', s => back(s)],
       ['.ds-track-row__select', (s, { i }) => {
@@ -132,8 +155,7 @@ export const Picks = { name: 'Picks',
         const ts = order(s)
         const mine = { id: `u${Date.now()}`, kind: 'user', title: s.title || fallback(ts), nickname: ME, tracks: ts, cover: ts[0].cover, photo: s.cover.startsWith('ph-') ? s.cover : '',
           genres: ['인디', '록'], reactions: 0, reacted: false, mine: true, desc: s.desc }
-        later(2500, { toast: '' })
-        return { ...s, screen: 'list', stack: [], fresh: [mine, ...s.fresh], toast: 'pick-uploaded', menu: null }
+        return { ...s, screen: 'list', stack: [], fresh: [mine, ...s.fresh], menu: null, ...toast('pick-uploaded', later) }
       }],
       // 커버 고르기
       ['.ds-cover-opt__add, .pick-cover-add', (s, { args, later }) => s.screen === 'cover' ? upload(s, args, later) : undefined],

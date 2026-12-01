@@ -11,6 +11,7 @@
 // 처음부터 다시: Controls 값을 바꾸거나 스토리를 다시 연다. onTab: 탭바를 누르면 부른다(온보딩 프로토타입이 게스트 분기에 쓴다)
 import { FeedCoachScreen, FeedScreen, FeedSearchScreen, TrackDetailScreen, FeedConsentScreen, FeedLikeSheetScreen, WhatsNewScreen } from './feed.js'
 import { T } from './data.js'
+import { trackSwipe, DOUBLE_TAP } from './motion.js'
 
 const TRACKS = [T.billann, T.seasons, T.loveya, T.bigvoid, T.wss]
 const LEAD = {
@@ -24,7 +25,7 @@ const CHIP = { '잔나비': '록', 'wave to earth': '인디', '혁오': '록', '
 export function FeedLive({ coach = true, lead = 'none', leadStart = 1, consent = false, likeSheet = false, legal = true, ads = null, whatsNew = false, os = 'ios', speed = 1, handOffset = -18, captionBelow = 25, hold = 0.3, peek = 32, onTab } = {}) {
   const el = document.createElement('div')
   el.className = 'sb-live is-feed'
-  let step = coach ? 'double-tap' : 'feed', i = 0, hyped = false, since = 0, lastUp = 0, busy = false, drag = null
+  let step = coach ? 'double-tap' : 'feed', i = 0, hyped = false, since = 0, lastUp = 0, busy = false
   const L = LEAD[lead]
   let overlay = consent ? 'consent' : whatsNew ? 'whats-new' : '', mode = 'following', query = '', terms = ['잔나비', 'wave to earth', '혁오'], week = L ? Math.min(leadStart, L.tracks.length) : 0
   let toast = '', toastLeaving = false, liked = null, sheetDone = !likeSheet, afterSystem = ''
@@ -98,49 +99,15 @@ export function FeedLive({ coach = true, lead = 'none', leadStart = 1, consent =
     return false
   }
 
-  const LAYER = '.device > div:has(> .ds-feed-track)'
   const leave = (next) => { busy = true; el.querySelector('.ds-coach-gesture')?.classList.add('is-leaving'); setTimeout(() => { busy = false; next() }, 200 * k) }
 
-  // 끌기: 지금 곡 레이어와 위·아래 곡 레이어를 손가락 위치에 맞춰 같이 옮긴다. 위로 = 다음 곡, 아래로 = 이전 곡
-  const canDrag = () => !overlay && !query && (step === 'swipe-up' || step === 'feed')
-  const startDrag = y => {
-    const cur = el.querySelector(LAYER), tmp = document.createElement('div')
-    const layer = track => { tmp.innerHTML = FeedScreen({ track, chip: '' }); return tmp.querySelector(LAYER) }
-    const next = layer(nextTrack()), prev = hasPrev() ? layer(prevTrack()) : null
-    cur.after(next)
-    if (prev) cur.after(prev)
-    const coach = cur.querySelector('.ds-coach-gesture')
-    if (coach) coach.style.transition = 'none'
-    // 화면 살짝 올라가는 힌트(dsg-peek) 중간에 잡으면 그 위치에서 이어 끈다 — 툭 튀지 않게
-    const card = cur.querySelector('.ds-feed-track'), base = new DOMMatrix(getComputedStyle(card).transform).m42
-    card.style.animation = 'none'
-    const hand = cur.querySelector('.ds-coach-gesture__hand')
-    if (hand) hand.style.animationPlayState = 'paused'   // 손도 그 자리에 멈춘다
-    return { y0: y - base, t0: performance.now(), dy: base, moved: false, cur, next, prev, coach, card, hand, H: cur.offsetHeight }
-  }
-  const place = (d, dy, ms = 0) => {
-    const t = ms ? `transform ${ms}ms cubic-bezier(.2,.8,.2,1), opacity ${ms}ms` : 'none'
-    d.cur.style.transition = d.next.style.transition = t
-    d.cur.style.transform = `translateY(${dy}px)`
-    d.next.style.transform = `translateY(calc(100% + ${dy}px))`
-    if (d.prev) { d.prev.style.transition = t; d.prev.style.transform = `translateY(calc(-100% + ${dy}px))` }
-    if (d.coach) { d.coach.style.transition = t; d.coach.style.opacity = Math.max(0, 1 + dy / (d.H * 0.25)) }   // 화면 1/4 끌면 다 사라짐
-  }
-  // 놓고 제자리로 돌아오면 손과 화면 힌트를 같은 순간에 처음부터 다시 — 박자가 안 어긋나게
-  const restart = d => {
-    const els = [d.card, d.hand].filter(Boolean)
-    els.forEach(e => { e.style.animation = 'none' })
-    void d.card.offsetWidth
-    els.forEach(e => { e.style.animation = e.style.animationPlayState = '' })
-  }
-  const back = d => { d.next.remove(); d.prev?.remove(); d.cur.style.transform = d.cur.style.transition = ''; if (d.coach) d.coach.style.transition = ''; restart(d) }
-  // dir: 1 = 다음 곡, -1 = 이전 곡, 0 = 제자리
-  const settle = (d, dir) => {
-    const ms = 320 * k
-    busy = true
-    place(d, -dir * d.H, ms)
-    setTimeout(() => {
-      busy = false
+  // 끌기·휠로 곡 넘기기 — 공용 모션(motion.js trackSwipe). 위로 = 다음 곡, 아래로 = 이전 곡
+  const swipe = trackSwipe(el, {
+    can: () => !busy && !overlay && !query && (step === 'swipe-up' || step === 'feed'),
+    layer: dir => dir > 0 ? FeedScreen({ track: nextTrack(), chip: '' }) : hasPrev() ? FeedScreen({ track: prevTrack(), chip: '' }) : '',
+    speed: () => speed,
+    skip: '.tab, .ds-feed-header, .ds-feed-track__act, .ds-feed-track__hype',
+    done: dir => {
       if (dir > 0) {
         // 좋아요한 곡을 넘긴 직후 = 신곡 알림 시트(한 번). 앞 구간 끝: 특집이면 야간 동의, 나머지는 평소 피드
         const was = cur(), hypedWas = hyped && step === 'feed'   // 코치마크 좋아요는 세지 않는다
@@ -148,54 +115,22 @@ export function FeedLive({ coach = true, lead = 'none', leadStart = 1, consent =
         const askNight = !ads || (ads.ad && ads.permission === 'on' && ads.night === undefined)
         if (week) { if (week === L.tracks.length) { week = 0; i++; if (lead === 'curation' && askNight) overlay = 'night' } else week++ } else i++
         if (!overlay && hypedWas && !sheetDone && (!ads || ads.permission === 'unset')) { sheetDone = true; liked = was; overlay = 'sheet' }
-        draw()
-      } else if (dir < 0) { hyped = false; if (week) week--; else i--; draw() }
-      else back(d)
-    }, ms)
-  }
-  // 놓았을 때 방향: 20% 넘게 끌었거나 빠르게 튕겼으면 넘어간다
-  const release = (d, now) => {
-    const v = d.dy / (now - d.t0)
-    return d.dy < -d.H * 0.2 || v < -0.6 ? 1 : d.prev && (d.dy > d.H * 0.2 || v > 0.6) ? -1 : 0
-  }
+      } else { hyped = false; if (week) week--; else i-- }
+      draw()
+    },
+  })
 
-  el.addEventListener('pointerdown', e => {
-    if (busy || !canDrag() || e.target.closest('.tab, .ds-feed-header, .ds-feed-track__act, .ds-feed-track__hype')) return
-    drag = startDrag(e.clientY)
-    try { el.setPointerCapture(e.pointerId) } catch {}   // 화면 밖으로 끌어도 계속 받기
-    place(drag, drag.dy)
-  })
-  el.addEventListener('pointermove', e => {
-    if (!drag) return
-    let dy = e.clientY - drag.y0
-    if (Math.abs(dy) > 8) drag.moved = true
-    if (dy > 0 && !drag.prev) dy *= 0.25   // 위에 곡이 없으면(첫 곡) 아래로는 고무줄처럼 조금만
-    drag.dy = dy
-    place(drag, dy)
-  })
-  el.addEventListener('pointercancel', () => { if (drag) { settle(drag, 0); drag = null } })
   el.addEventListener('pointerup', e => {
-    if (busy) return
+    if (busy || swipe.busy()) return
     const now = performance.now()
-    if (!drag && tap(e.target)) return
-    if (drag) {
-      const d = drag; drag = null
-      if (d.moved) return settle(d, release(d, now))
-      // 끌지 않고 뗐으면(힌트 중간에 눌렀다 뗌) 짧게 제자리로. busy를 안 걸어야 피드 더블탭이 막히지 않는다
-      place(d, 0, 160 * k); setTimeout(() => back(d), 160 * k)
-    }
-    const dbl = now - lastUp < 350
+    if (swipe.release(now)) return
+    if (tap(e.target)) return
+    const dbl = now - lastUp < DOUBLE_TAP
     lastUp = dbl ? 0 : now
     if (step === 'double-tap' && dbl) { hyped = true; step = 'hyped'; return draw() }
     if (step === 'hyped' && !dbl && now - since > 400) return leave(() => { step = 'swipe-up'; draw() })
     if (step === 'feed' && dbl) { hyped = !hyped; draw(hyped) }
   })
-  // 트랙패드·마우스 휠: 끝까지 끈 것처럼 넘긴다. 아래로 굴리면 다음 곡, 위로 굴리면 이전 곡
-  el.addEventListener('wheel', e => {
-    const dir = e.deltaY > 30 ? 1 : e.deltaY < -30 && hasPrev() ? -1 : 0
-    if (!dir || busy || drag || !canDrag()) return
-    const d = startDrag(0); place(d, 0); requestAnimationFrame(() => settle(d, dir))
-  }, { passive: true })
   draw()
   return el
 }

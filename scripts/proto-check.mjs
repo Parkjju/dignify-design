@@ -46,7 +46,7 @@ for (const [op, a, b = 0] of steps) {
   if (op === 'hold') { r = await js(`(() => { const e = document.querySelectorAll(${JSON.stringify(a)})[${b}]; if (!e) return 'NOT FOUND'; const r = e.getBoundingClientRect(), o = { bubbles: true, clientX: r.x + r.width / 2, clientY: r.y + r.height / 2 };
     e.dispatchEvent(new PointerEvent('pointerdown', o)); setTimeout(() => { e.dispatchEvent(new PointerEvent('pointerup', o)); e.dispatchEvent(new MouseEvent('click', o)) }, 600); return 'ok' })()`); await sleep(650) }
   if (op === 'dbl') { r = await fire(a, 0, 'tap'); await sleep(80); r = await fire(a, 0, 'tap') }
-  if (op === 'swipe') r = await js(`(() => { const e = document.querySelector('.sb-live'); const p = (t, y) => e.dispatchEvent(new PointerEvent(t, { bubbles: true, clientX: 200, clientY: y, pointerId: 1 }));
+  if (op === 'swipe') r = await js(`(() => { const e = document.elementFromPoint(200, 400) || document.querySelector('.sb-live'); const p = (t, y) => e.dispatchEvent(new PointerEvent(t, { bubbles: true, clientX: 200, clientY: y, pointerId: 1 }));
     const ys = ${a === 'down' ? '[150, 300, 550, 600]' : '[600, 450, 200, 150]'};
     p('pointerdown', ys[0]); p('pointermove', ys[1]); p('pointermove', ys[2]); p('pointerup', ys[3]); return 'ok' })()`)
   if (op === 'hscroll') r = await js(`(() => { const e = document.querySelector(${JSON.stringify(a)}); if (!e) return 'NOT FOUND'; e.scrollLeft = ${b}; return 'ok' })()`)
