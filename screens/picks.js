@@ -70,7 +70,7 @@ export function PickMenuScreen({ mine = false, nickname = 'wavelover' } = {}) { 
 
 // 새 픽 시트 공통: Picks 위에 큰 시트
 const composeSheet = children => Device({ surface: 'media', time: '12:58', battery: 41, status: 'light',
-  children: '<div style="position:absolute;inset:0;background:var(--color-pick-background);transform:scale(.92) translateY(14px);border-radius:30px;opacity:.6"></div>',
+  children: '<div class="modal-under" style="position:absolute;inset:0;background:var(--color-pick-background);transform:scale(.92) translateY(14px);border-radius:30px;opacity:.6"></div>',
   overlay: Sheet({ kind: 'large', dim: false, children }) })
 
 export function PickComposeScreen({ sections = [], selected = 3 } = {}) {
@@ -107,7 +107,7 @@ export function PickCoverScreen({ tracks = [], current = '', picked = '', photos
   const mine = photos.length ? photos.map(ph => CoverOption({ art: ph, selected: picked === ph, size: 72 })).join('') : CoverOption({ add: true, size: 72 })
   const blocked = popup ? PopupLayer({ mark: false, z: 95, leaving: popup === 'leaving', title: '이 사진은 커버로 쓸 수 없어요', message: '다른 사람에게 불편을 줄 수 있는 내용이 감지됐어요. 다른 사진을 골라 주세요.', accept: '다른 사진 고르기', decline: '취소' }) : ''
   return Device({ surface: 'media', time: '12:58', battery: 41, status: 'light',
-    children: '<div style="position:absolute;inset:0;background:var(--color-pick-background);transform:scale(.92) translateY(14px);border-radius:30px;opacity:.6"></div>',
+    children: '<div class="modal-under" style="position:absolute;inset:0;background:var(--color-pick-background);transform:scale(.92) translateY(14px);border-radius:30px;opacity:.6"></div>',
     overlay: Sheet({ kind: 'large', dim: false, children: `<div style="margin-top:10px">${NavBar({ title: '커버 고르기' })}</div>
       <div style="flex:1;overflow:auto;scrollbar-width:none">
         <i class="art ${shown}" style="width:240px;height:240px;margin:12px auto 0;border-radius:var(--radius-large);box-shadow:0 10px 28px rgba(0,0,0,.12)"></i>

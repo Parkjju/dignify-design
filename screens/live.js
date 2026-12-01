@@ -5,9 +5,12 @@
 // - 바꿀 값: 객체(합침) 또는 함수(상태 → 새 상태). ctx = { i: 같은 선택자 중 몇 번째, el, target: 실제로 누른 요소, later(ms, 바꿀 값), args }
 // - 화면 id(state.screen)가 그대로면 스크롤 위치를 지킨다(세로 .scroll + 가로 스크롤 줄). .scroll은 여기서만 실제로 스크롤된다.
 // - 가로 스크롤 줄(overflow-x: auto — 장르 칩 등)은 마우스로도 민다: 끌기·세로 휠. 끌었으면 그 클릭은 무시한다
-// - 뒤로 가기: go(s, 'id', 덧붙일 값)는 지금 화면을 stack에 쌓고, back(s)는 꺼낸다.
-export const go = (s, screen, patch = {}) => ({ ...s, ...patch, screen, stack: [...(s.stack || []), s.screen] })
-export const back = (s, patch = {}) => s.stack?.length ? { ...s, ...patch, screen: s.stack.at(-1), stack: s.stack.slice(0, -1) } : s
+// - 뒤로 가기: go(s, 'id', 덧붙일 값, how)는 지금 화면을 stack에 쌓고, back(s)는 꺼낸다.
+//   how = 전환 모션(motion.js screenMotion): push(기본) | sheet(큰 시트, 뒤 화면 줄어듦) | cover(전체 화면 덮기). back은 같은 모션을 거꾸로
+//   stack을 직접 비우며 화면을 바꿀 땐 nav: 'back-sheet'처럼 적는다. nav가 없으면 모션 없이 바뀐다
+import { screenMotion, sheetMotion } from './motion.js'
+export const go = (s, screen, patch = {}, how = 'push') => ({ ...s, ...patch, screen, stack: [...(s.stack || []), s.screen], hows: [...(s.hows || []), how], nav: how })
+export const back = (s, patch = {}) => s.stack?.length ? { ...s, ...patch, screen: s.stack.at(-1), stack: s.stack.slice(0, -1), hows: (s.hows || []).slice(0, -1), nav: 'back-' + (s.hows?.at(-1) || 'push') } : s
 
 export function live({ init, view, taps = [], holds = [] }) {
   return args => {
@@ -19,11 +22,17 @@ export function live({ init, view, taps = [], holds = [] }) {
     const set = p => { const next = apply(p); if (next !== s) { s = next; draw() } }
     const later = (ms, p) => timers.push(setTimeout(() => el.isConnected && set(p), ms))
     const rows = () => [...el.querySelectorAll('*')].filter(n => getComputedStyle(n).overflowX === 'auto')
+    const keep = {}   // 시트 뒤 화면 보관(screenMotion)
     const draw = () => {
       const top = el.querySelector('.scroll')?.scrollTop ?? 0, lefts = rows().map(n => n.scrollLeft)
+      const oldDev = el.querySelector('.device'), oldBg = oldDev ? getComputedStyle(oldDev).backgroundColor : ''
       const out = view(s, args, { set, later })
       if (out instanceof Element) el.replaceChildren(out)
       else el.innerHTML = out
+      const changed = shown !== null && shown !== s.screen
+      screenMotion(el, changed ? oldDev : null, oldBg, changed ? s.nav : '', keep)
+      if (!changed) sheetMotion(el, oldDev)
+      if (s.nav) s.nav = ''   // 모션은 한 번만 — 다음 그리기(같은 화면)에서 다시 돌지 않게. 새 객체로 바꾸면 화면이 쥔 상태 참조가 끊긴다
       const sc = el.querySelector('.scroll')
       if (shown === s.screen) { if (sc) sc.scrollTop = top; rows().forEach((n, j) => { n.scrollLeft = lefts[j] ?? 0 }) }
       // 고른 칩(.is-on)이 가로 줄 밖에 걸쳐 있으면 다 보이게 민다
