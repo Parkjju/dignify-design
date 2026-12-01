@@ -39,7 +39,7 @@ export const SCREENS = {
     { date: '2026년 10월 5일', tracks: [{ ...T.bluff }, { ...T.always, number: 3 }, { ...T.fireworks }, { ...T.comedown }] }] }],
   'pick-settings': ['새 픽 설정', Picks.PickSettingsScreen, { tracks: [T.seasons, T.bulssi, T.always], cover: '', title: '', desc: '', focus: '', fallback: 'wave to earth 외 2명' }],
   'pick-cover': ['커버 고르기', Picks.PickCoverScreen, { tracks: [T.seasons, T.bulssi, T.always], current: 'a-seasons', picked: 'ph-2', photos: MY_PHOTOS, popup: false }],
-  'pick-cover-blocked': ['커버 고르기 · 검수 차단', Picks.PickCoverScreen, { tracks: [T.seasons, T.bulssi, T.always], current: 'a-seasons', picked: '', photos: [], popup: true }],
+  'pick-cover-blocked': ['새 픽 설정 · 올리기 검수 차단', Picks.PickSettingsScreen, { tracks: [T.seasons, T.bulssi, T.always], cover: 'ph-2', popup: true }],
   'my-page': ['마이페이지', My.MyPageScreen, { nickname: 'digger_lover', type: '🔁 충성파', following: true, scroll: 0 }],
   'notification-settings': ['마이 › 알림', My.NotificationSettingsScreen, { ad: true, night: true, permission: 'on', toast: '' }],
   'notification-settings-off': ['마이 › 알림 · 광고성 꺼짐', My.NotificationSettingsScreen, { ad: false, night: false, permission: 'on', toast: '' }],

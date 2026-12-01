@@ -69,9 +69,9 @@ export function PickPlayScreen({ track, chip = '록', hyped = true, burst = fals
 export function PickMenuScreen({ mine = false, nickname = 'wavelover' } = {}) { return PicksScreen({ menu: { mine, nickname } }) }
 
 // 새 픽 시트 공통: Picks 위에 큰 시트
-const composeSheet = children => Device({ surface: 'media', time: '12:58', battery: 41, status: 'light',
+const composeSheet = (children, over = '') => Device({ surface: 'media', time: '12:58', battery: 41, status: 'light',
   children: '<div class="modal-under" style="position:absolute;inset:0;background:var(--color-pick-background);transform:scale(.92) translateY(14px);border-radius:30px;opacity:.6"></div>',
-  overlay: Sheet({ kind: 'large', dim: false, children }) })
+  overlay: Sheet({ kind: 'large', dim: false, children }) + over })
 
 export function PickComposeScreen({ sections = [], selected = 3 } = {}) {
   const rows = sections.map(({ date, tracks }, i) => `<div style="padding:${i ? 10 : 0}px 0 6px;font-size:12px;font-weight:600;color:var(--color-text-tertiary)">${date}</div>${tracks.map(TrackRow).join('')}`).join('')
@@ -84,8 +84,9 @@ export function PickComposeScreen({ sections = [], selected = 3 } = {}) {
 // 새 픽 설정(곡 고르기 → 다음) — 커버 · 제목 · 한 줄 소개(선택) · 곡 순서. 제목을 비우면 fallback(PickTitle.fallback)으로 저장
 // cover: 지금 커버(앨범 a-* 또는 올린 사진 ph-*). 앨범 커버면 곡 순서를 바꿨을 때 새 첫 곡을 따라간다 — 화면을 부르는 쪽이 정한다
 // focus: '' | title | desc — 입력 중인 칸(brand 테두리 + 키보드)
+// popup: 검수 차단 팝업(false | true | 'leaving') — 「올리기」를 눌렀을 때 서버가 사진 커버를 막으면 · toast: 일반 실패(올리지 못했어요)
 const label = (t, top = 24) => `<div style="margin-top:${top}px;font:var(--typography-label);color:var(--color-text-secondary)">${t}</div>`
-export function PickSettingsScreen({ tracks = [], cover = '', title = '', desc = '', focus = '', fallback = 'wave to earth 외 2명' } = {}) {
+export function PickSettingsScreen({ tracks = [], cover = '', title = '', desc = '', focus = '', fallback = 'wave to earth 외 2명', popup = false, toast = '', toastLeaving = false } = {}) {
   const bottom = focus ? Keyboard({ returnKey: '완료' }) : `<div style="padding:12px 16px 42px;border-top:1px solid rgba(0,0,0,.05)">${Button({ variant: 'primary', label: '올리기' })}</div>`
   return composeSheet(`<div style="margin-top:10px">${NavBar({ title: '새 픽 설정' })}</div>
     <div style="flex:1;overflow:auto;padding:0 16px 24px;scrollbar-width:none">
@@ -94,18 +95,20 @@ export function PickSettingsScreen({ tracks = [], cover = '', title = '', desc =
       <div style="margin-top:20px">${TextField({ label: '한 줄 소개 (선택)', value: desc, placeholder: '예) 비 오는 날 퇴근길에 듣는 노래', focused: focus === 'desc', multiline: true, outline: true })}</div>
       ${label(`${tracks.length}곡`)}
       <div class="pick-order" style="margin-top:8px;display:flex;flex-direction:column;gap:6px">${tracks.map(t => TrackRow({ ...t, number: 0, handle: true })).join('')}</div>
-    </div>${bottom}`)
+    </div>${bottom}`, (toast ? `<div class="ds-toast-slot" style="bottom:110px">${Toast({ kind: toast, leaving: toastLeaving })}</div>` : '') + (popup ? blockedPopup(popup) : ''))
 }
+// 검수 차단 팝업(A안) — 기획 추가 논의 중
+const blockedPopup = popup => PopupLayer({ mark: false, z: 95, leaving: popup === 'leaving', title: '이 사진은 커버로 쓸 수 없어요', message: '다른 사람에게 불편을 줄 수 있는 내용이 감지됐어요. 다른 사진을 골라 주세요.', accept: '다른 사진 고르기', decline: '취소' })
 
 // 커버 고르기 — 위 큰 미리보기 · 고른 곡의 앨범 커버 · 내 사진(내가 픽 커버로 올렸던 사진, 최신순) · 아래 확인 줄
-// current: 들어올 때의 커버 · picked: 여기서 고른 칸('' = 아직 안 고름 — 테두리 없음) · popup: 검수 차단 팝업(false | true | 'leaving' 닫히는 중) · toast: 일반 실패
-export function PickCoverScreen({ tracks = [], current = '', picked = '', photos = [], popup = false, toast = '', toastLeaving = false } = {}) {
+// current: 들어올 때의 커버 · picked: 여기서 고른 칸('' = 아직 안 고름 — 테두리 없음). 「내 사진」 맨 앞은 늘 + 칸(OS 앨범) — 사진이 있어도 남는다
+// 검수는 여기서가 아니라 새 픽 설정 「올리기」 때(PickSettingsScreen popup)
+export function PickCoverScreen({ tracks = [], current = '', picked = '', photos = [] } = {}) {
   const shown = picked || current || tracks[0]?.cover
   const head = (t, action = '') => `<div style="display:flex;justify-content:space-between;align-items:center;padding:0 20px;margin-top:24px"><span style="font:var(--typography-label);color:var(--color-text-secondary)">${t}</span>${action ? `<span class="pick-cover-add" style="font:var(--typography-callout);color:var(--color-brand);cursor:pointer">${action}</span>` : ''}</div>`
   const row = items => `<div style="display:flex;gap:16px;overflow-x:auto;padding:10px 20px 0;scrollbar-width:none">${items}</div>`
   const albums = tracks.map(t => CoverOption({ art: t.cover, title: t.title, artist: t.artist, selected: picked === t.cover, size: 72 })).join('')
-  const mine = photos.length ? photos.map(ph => CoverOption({ art: ph, selected: picked === ph, size: 72 })).join('') : CoverOption({ add: true, size: 72 })
-  const blocked = popup ? PopupLayer({ mark: false, z: 95, leaving: popup === 'leaving', title: '이 사진은 커버로 쓸 수 없어요', message: '다른 사람에게 불편을 줄 수 있는 내용이 감지됐어요. 다른 사진을 골라 주세요.', accept: '다른 사진 고르기', decline: '취소' }) : ''
+  const mine = CoverOption({ add: true, size: 72 }) + photos.map(ph => CoverOption({ art: ph, selected: picked === ph, size: 72 })).join('')
   return Device({ surface: 'media', time: '12:58', battery: 41, status: 'light',
     children: '<div class="modal-under" style="position:absolute;inset:0;background:var(--color-pick-background);transform:scale(.92) translateY(14px);border-radius:30px;opacity:.6"></div>',
     overlay: Sheet({ kind: 'large', dim: false, children: `<div style="margin-top:10px">${NavBar({ title: '커버 고르기' })}</div>
@@ -114,6 +117,5 @@ export function PickCoverScreen({ tracks = [], current = '', picked = '', photos
         ${head('고른 곡의 앨범 커버')}${row(albums)}
         ${head('내 사진', photos.length ? '추가' : '')}${row(mine)}
       </div>
-      <div style="display:flex;align-items:center;gap:14px;padding:12px 20px 42px;border-top:1px solid rgba(0,0,0,.06)"><span style="flex:1;font:var(--typography-body);color:var(--color-text-primary)">${shown.startsWith('ph-') ? '사진으로 커버 설정' : '앨범으로 커버 설정'}</span>${Button({ variant: 'small', label: '확인' })}</div>` })
-      + (toast ? `<div class="ds-toast-slot" style="bottom:110px">${Toast({ kind: toast, leaving: toastLeaving })}</div>` : '') + blocked })
+      <div style="display:flex;align-items:center;gap:14px;padding:12px 20px 42px;border-top:1px solid rgba(0,0,0,.06)"><span style="flex:1;font:var(--typography-body);color:var(--color-text-primary)">${shown.startsWith('ph-') ? '사진으로 커버 설정' : '앨범으로 커버 설정'}</span>${Button({ variant: 'small', label: '확인' })}</div>` }) })
 }

@@ -120,31 +120,24 @@ const view = (s, a, { set }) => {
   if (s.screen === 'all') return PicksAllScreen({ section: s.section, picks: allPicks(s), menu: s.menu, title: s.section === 'user' ? `@${findPick(s, s.fromPick).nickname}의 다른 픽` : '' })
   if (s.screen === 'compose') return PickComposeScreen({ selected: s.chosen.length, sections: POOL.map(d => ({ ...d,
     tracks: d.tracks.map(t => ({ ...t, number: s.chosen.indexOf(t.cover) + 1, playing: s.playing === t.cover })) })) })
-  if (s.screen === 'settings') return withInput(withDrag(PickSettingsScreen({ tracks: order(s), cover: s.cover, title: s.title, desc: s.desc, focus: s.focus, fallback: fallback(order(s)) }), set), s)
-  if (s.screen === 'cover') return PickCoverScreen({ tracks: order(s), current: s.cover || order(s)[0].cover, picked: s.picked, photos: s.photos, popup: s.popup, toast: s.coverToast, toastLeaving: s.coverToastLeaving })
+  if (s.screen === 'settings') return withInput(withDrag(PickSettingsScreen({ tracks: order(s), cover: s.cover, title: s.title, desc: s.desc, focus: s.focus, fallback: fallback(order(s)), popup: s.popup, toast: s.toast, toastLeaving: s.toastLeaving }), set), s)
+  if (s.screen === 'cover') return PickCoverScreen({ tracks: order(s), current: s.cover || order(s)[0].cover, picked: s.picked, photos: s.photos })
   return PicksScreen({ match: s.match, fresh: s.fresh, menu: s.menu, toast: s.toast, toastLeaving: s.toastLeaving })
 }
 
-// + / 추가 = 기기 사진 앨범(OS 화면)으로 간다 — 시안 밖이라 통과는 아무 일도 없다(가짜 사진을 넣지 않는다).
-// 차단·실패만 앨범에서 고르고 돌아온 뒤의 결과(검수 차단 팝업 · 일반 실패 토스트)를 보여 준다
-const upload = (s, a, later) => {
-  if (a.upload === 'block') return { popup: true }
-  if (a.upload === 'fail') return toast('upload-fail', later, 'coverToast')
-  return {}
-}
 
 export const Picks = { name: 'Picks',
   args: { myPhotos: false, upload: 'pass', genres: 0, speed: 30, pause: 1.5 },
   argTypes: {
     myPhotos: { name: '내 사진 있음', control: 'boolean', description: '전에 픽 커버로 올린 사진이 있는 유저인가(커버 고르기 「내 사진」)' },
-    upload: { name: '사진 올리기 결과', options: ['pass', 'block', 'fail'], control: { type: 'inline-radio', labels: { pass: '통과', block: '차단', fail: '실패' } }, description: '+ · 추가를 누르면 OS 사진 앨범으로 간다(시안 밖). 통과 = 아무 일 없음 · 차단 = 앨범에서 돌아온 뒤 검수(SafeSearch) 차단 팝업 · 실패 = 일반 실패 토스트' },
+    upload: { name: '올리기 결과', options: ['pass', 'block', 'fail'], control: { type: 'inline-radio', labels: { pass: '통과', block: '차단', fail: '실패' } }, description: '새 픽 설정 「올리기」를 눌렀을 때 서버 결과. 차단 = 검수(SafeSearch) 차단 팝업 — 커버가 사진일 때만(「내 사진 있음」을 켜고 사진을 고른다) · 실패 = 「올리지 못했어요」 토스트. + · 추가는 OS 사진 앨범(시안 밖)이라 눌러도 아무 일 없음' },
     genres: { name: '장르 수', control: { type: 'range', min: 0, max: 10, step: 1 }, description: '모든 픽의 장르 개수(0 = 샘플 그대로). 목록 정보줄은 최대 2개, 상세는 칩 전부(줄바꿈)' },
     speed: { name: '마키 속도(pt/s)', control: { type: 'range', min: 10, max: 80, step: 5 } },
     pause: { name: '마키 멈춤(초)', control: { type: 'range', min: 0.5, max: 3, step: 0.5 } },
   },
   render: live({
     init: a => ({ screen: 'list', match: withGenres(PICKS_MATCH, a.genres), fresh: withGenres(PICKS_NEW, a.genres), section: 'match', pickId: '', expanded: false, track: 0, hyped: false, burst: false, menu: null, toast: '',
-      chosen: [], playing: '', order: [], cover: '', title: '', desc: '', focus: '', photos: a.myPhotos ? MY_PHOTOS : [], picked: '', popup: false, coverToast: '' }),
+      chosen: [], playing: '', order: [], cover: '', title: '', desc: '', focus: '', photos: a.myPhotos ? MY_PHOTOS : [], picked: '', popup: false }),
     view,
     holds: [
       ['.ds-pick-tile', (s, { el }) => { const p = pickAt(s, el); return p && p.kind === 'user' ? { menu: { mine: !!p.mine, nickname: p.nickname } } : undefined }],
@@ -156,7 +149,7 @@ export const Picks = { name: 'Picks',
       // 길게 누르기 메뉴 — 어느 줄이든 닫힌다(신고·차단·수정·삭제는 기존 앱 로직, 시안 범위 밖)
       ['.ds-menu-sheet__row, .ds-menu-sheet__cancel, .dim', s => s.menu ? { menu: null } : undefined],
       // 커버 고르기 — 검수 차단 팝업
-      ['.ds-popup .ds-button--primary', (s, { later }) => s.popup === true ? closePopup(later) : s.popup ? {} : undefined],   // 다른 사진 고르기 = OS 앨범 다시(시안 밖)
+      ['.ds-popup .ds-button--primary', (s, { later }) => s.popup === true ? closePopup(later, 'ios', x => go({ ...x, popup: false }, 'cover', { picked: '' })) : s.popup ? {} : undefined],   // 다른 사진 고르기 = 커버 고르기로
       ['.ds-popup__decline', (s, { later }) => s.popup === true ? closePopup(later) : s.popup ? {} : undefined],
       // 메인·전체보기
       ['.ds-section a', (s, { i }) => s.screen === 'list' ? go(s, 'all', { section: i ? 'new' : 'match' }) : s.screen === 'detail' ? go(s, 'all', { section: 'user', fromPick: s.pickId }) : undefined],
@@ -183,16 +176,19 @@ export const Picks = { name: 'Picks',
       ['.ds-keyboard', s => s.focus ? {} : undefined],   // 다른 키 = 입력칸에 커서 되돌림(글자는 맥 키보드로)
       ['.ds-field', (s, { i }) => s.screen !== 'settings' ? undefined : s.focus === (i ? 'desc' : 'title') ? (x => x) : { focus: i ? 'desc' : 'title' }],   // 입력 중인 칸을 다시 누르면 그대로(커서 위치 유지)
       ['.ds-cover-opt', s => s.screen === 'settings' ? go(s, 'cover', { picked: '', popup: false }) : undefined],
-      ['.ds-button--primary', (s, { later }) => {
+      ['.ds-button--primary', (s, { args, later }) => {
         if (s.screen !== 'settings') return undefined
+        // 검수·업로드는 「올리기」 때 — 차단은 사진 커버만, 실패는 무엇이든
+        if (args.upload === 'block' && s.cover.startsWith('ph-')) return { popup: true }
+        if (args.upload === 'fail') return toast('upload-fail', later)
         const ts = order(s)
         const mine = { id: `u${Date.now()}`, kind: 'user', title: s.title || fallback(ts), nickname: ME, tracks: ts, cover: ts[0].cover, photo: s.cover.startsWith('ph-') ? s.cover : '',
           genres: ['인디', '록'], reactions: 0, reacted: false, mine: true, desc: s.desc }
         return { ...s, screen: 'list', stack: [], hows: [], saved: [], nav: 'back-sheet', fresh: [mine, ...s.fresh], menu: null, ...toast('pick-uploaded', later) }
       }],
       // 커버 고르기
-      ['.ds-cover-opt__add, .pick-cover-add', (s, { args, later }) => s.screen === 'cover' ? upload(s, args, later) : undefined],
-      ['.ds-cover-opt', (s, { i }) => s.screen === 'cover' ? { picked: [...order(s).map(t => t.cover), ...s.photos][i] } : undefined],
+      ['.ds-cover-opt__add, .pick-cover-add', s => s.screen === 'cover' ? {} : undefined],   // OS 사진 앨범(시안 밖)
+      ['.ds-cover-opt', (s, { i }) => s.screen === 'cover' ? { picked: [...order(s).map(t => t.cover), '', ...s.photos][i] || s.picked } : undefined],   // '' = + 칸
       ['.ds-button--small', s => s.screen === 'cover' ? back(s, { cover: s.picked || s.cover }) : undefined],
       // 뒤로(전체보기·상세·새 픽 설정·커버 고르기)
       ['.ds-nav .glass-btn', s => back(s, { focus: '' })],

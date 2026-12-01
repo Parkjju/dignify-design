@@ -102,7 +102,7 @@ export const MakePick = { name: '픽 만들기', args: { steps: [
   { screen: 'pick-compose', note: '좋아요한 곡에서 고르기, 검색도 가능' },
   { screen: 'pick-settings', note: '커버 · 제목(비우면 자동) · 한 줄 소개(선택) · 곡 순서 끌기' },
   { screen: 'pick-cover', note: '커버 ✎ → 앨범 커버 또는 내 사진' },
-  { screen: 'pick-cover-blocked', note: '검수 차단(SafeSearch)' },
+  { screen: 'pick-cover-blocked', note: '사진 커버로 올리기 → 검수 차단(SafeSearch) → 다른 사진 고르기 = 커버 고르기로' },
   { screen: 'picks', label: '올린 뒤', args: { toast: 'pick-uploaded' }, note: '「새로 올라온 Pick」 맨 위 + 토스트 → 알림 권유 팝업' },
 ] } }
 
