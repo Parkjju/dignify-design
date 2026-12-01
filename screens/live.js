@@ -29,12 +29,13 @@ export function live({ init, view, taps = [], holds = [] }) {
       const out = view(s, args, { set, later })
       if (out instanceof Element) el.replaceChildren(out)
       else el.innerHTML = out
-      const changed = shown !== null && shown !== s.screen
-      screenMotion(el, changed ? oldDev : null, oldBg, changed ? s.nav : '', keep)
-      if (!changed) sheetMotion(el, oldDev)
+      // 같은 화면 id라도 go/back으로 왔으면(상세 → 다른 픽 상세) 새 화면 — 전환 모션을 돌리고 스크롤은 맨 위
+      const moved = shown !== null && (shown !== s.screen || !!s.nav)
+      screenMotion(el, moved ? oldDev : null, oldBg, moved ? s.nav : '', keep, top)
+      if (!moved) sheetMotion(el, oldDev)
       if (s.nav) s.nav = ''   // 모션은 한 번만 — 다음 그리기(같은 화면)에서 다시 돌지 않게. 새 객체로 바꾸면 화면이 쥔 상태 참조가 끊긴다
       const sc = el.querySelector('.scroll')
-      if (shown === s.screen) { if (sc) sc.scrollTop = top; rows().forEach((n, j) => { n.scrollLeft = lefts[j] ?? 0 }) }
+      if (!moved) { if (sc) sc.scrollTop = top; rows().forEach((n, j) => { n.scrollLeft = lefts[j] ?? 0 }) }
       // 고른 칩(.is-on)이 가로 줄 밖에 걸쳐 있으면 다 보이게 민다
       rows().forEach(r => { const on = r.querySelector('.is-on'); if (!on) return
         const x = on.offsetLeft - r.offsetLeft - r.scrollLeft

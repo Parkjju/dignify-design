@@ -28,6 +28,7 @@ const findPick = (s, id) => [...s.match, ...s.fresh, ...PAST_WEEKLY].find(p => p
 const others = (s, p) => p.kind === 'weekly' ? PAST_WEEKLY.filter(x => x.id !== p.id) : p.kind === 'editor' ? s.match.filter(x => x.kind === 'editor' && x.id !== p.id) : [...s.match, ...s.fresh].filter(x => x.kind === 'user' && x.nickname === p.nickname && x.id !== p.id)
 // 전체보기 목록 — match: 1번 · new: 2번 · user: 상세 「@닉네임의 다른 픽」 전체보기(그 픽을 뺀 같은 유저 픽, 최신순)
 const allPicks = s => s.section === 'match' ? s.match : s.section === 'new' ? s.fresh : others(s, findPick(s, s.fromPick))
+const moreTitle = p => ({ weekly: '지난 주간 추천', editor: 'Dignify의 다른 픽', user: `@${p.nickname}의 다른 픽` })[p.kind]
 // 지금 화면에 깔린 픽 순서(카드 index → 픽)
 const shownPicks = s => s.screen === 'list' ? [...s.match.slice(0, 10), ...s.fresh.slice(0, 10)]
   : s.screen === 'all' ? allPicks(s)
@@ -117,7 +118,7 @@ const view = (s, a, { set }) => {
   const p = s.pickId && findPick(s, s.pickId)
   if (s.screen === 'play') return withSwipe(s, p, set)
   if (s.screen === 'detail') return PickDetailScreen({ pick: p, expanded: s.expanded, others: others(s, p), speed: a.speed, pause: a.pause })
-  if (s.screen === 'all') return PicksAllScreen({ section: s.section, picks: allPicks(s), menu: s.menu, title: s.section === 'user' ? `@${findPick(s, s.fromPick).nickname}의 다른 픽` : '' })
+  if (s.screen === 'all') return PicksAllScreen({ section: s.section, picks: allPicks(s), menu: s.menu, title: s.section === 'user' ? moreTitle(findPick(s, s.fromPick)) : '' })
   if (s.screen === 'compose') return PickComposeScreen({ selected: s.chosen.length, sections: POOL.map(d => ({ ...d,
     tracks: d.tracks.map(t => ({ ...t, number: s.chosen.indexOf(t.cover) + 1, playing: s.playing === t.cover })) })) })
   if (s.screen === 'settings') return withInput(withDrag(PickSettingsScreen({ tracks: order(s), cover: s.cover, title: s.title, desc: s.desc, focus: s.focus, fallback: fallback(order(s)), popup: s.popup, toast: s.toast, toastLeaving: s.toastLeaving }), set), s)
