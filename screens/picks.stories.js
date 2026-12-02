@@ -149,7 +149,7 @@ export const Picks = { name: 'Picks',
   args: { myPhotos: false, upload: 'pass', otherPicks: 'sample', genres: 0, speed: 30, pause: 1.5 },
   argTypes: {
     myPhotos: { name: '내 사진 있음', control: 'boolean', description: '전에 픽 커버로 올린 사진이 있는 유저인가(커버 고르기 「내 사진」)' },
-    upload: { name: '올리기 결과', options: ['pass', 'block', 'fail'], control: { type: 'inline-radio', labels: { pass: '통과', block: '차단', fail: '실패' } }, description: '새 픽 설정 「올리기」를 눌렀을 때 서버 결과. 차단 = 검수(SafeSearch) 차단 팝업(앱에선 새로 올린 사진 커버만 — 시안은 커버와 상관없이 보여 준다) · 실패 = 「올리지 못했어요」 토스트. + · 추가는 OS 사진 앨범(시안 밖)이라 눌러도 아무 일 없음' },
+    upload: { name: '올리기 결과', options: ['pass', 'block', 'fail'], control: { type: 'inline-radio', labels: { pass: '통과', block: '차단', fail: '실패' } }, description: '새 픽 설정 「올리기」를 눌렀을 때 서버 결과. 차단 = 검수(SafeSearch) 차단 팝업(앱에선 새로 올린 사진 커버만 — 시안은 커버와 상관없이 보여 준다) · 실패 = 「올리지 못했어요」 토스트(시트는 그대로 — 「올리기」 다시 누르면 재시도). + · 추가는 OS 사진 앨범(시안 밖)이라 눌러도 아무 일 없음' },
     otherPicks: { name: '유저의 다른 픽 수', options: ['sample', '0', '1', '2', '3', '4', '6', '10'], control: { type: 'select', labels: { sample: '샘플 그대로' } }, description: '유저 픽 상세 아래 「@닉네임의 다른 픽」 개수. 0 = 섹션 없음 · 1~2 = 전체보기 없음 · 3 이상 = 전체보기' },
     genres: { name: '장르 수', control: { type: 'range', min: 0, max: 10, step: 1 }, description: '모든 픽의 장르 개수(0 = 샘플 그대로). 목록 정보줄은 최대 2개, 상세는 칩 전부(줄바꿈)' },
     speed: { name: '마키 속도(pt/s)', control: { type: 'range', min: 10, max: 80, step: 5 } },
