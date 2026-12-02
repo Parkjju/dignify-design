@@ -97,8 +97,8 @@ export function PickSettingsScreen({ tracks = [], cover = '', title = '', desc =
       <div class="pick-order" style="margin-top:8px;display:flex;flex-direction:column;gap:6px">${tracks.map(t => TrackRow({ ...t, number: 0, handle: true })).join('')}</div>
     </div>${bottom}`, (toast ? `<div class="ds-toast-slot" style="bottom:110px">${Toast({ kind: toast, leaving: toastLeaving })}</div>` : '') + (popup ? blockedPopup(popup) : ''))
 }
-// 검수 차단 팝업(A안) — 기획 추가 논의 중
-const blockedPopup = popup => PopupLayer({ mark: false, z: 95, leaving: popup === 'leaving', title: '이 사진은 커버로 쓸 수 없어요', message: '다른 사람에게 불편을 줄 수 있는 내용이 감지됐어요. 다른 사진을 골라 주세요.', accept: '다른 사진 고르기', decline: '취소' })
+// 검수 차단 팝업 — Figma 「커버 고르기_차단」(node 52-1094): 동의형 카드에 버튼 한 칸 「확인」(→ 커버 고르기)
+const blockedPopup = popup => PopupLayer({ row: true, z: 95, leaving: popup === 'leaving', title: '다른 사진을 업로드해 주세요', message: '커뮤니티 가이드라인에 맞지 않기 때문에,<br>커버로 쓸 수 없는 사진이에요.', accept: '확인', decline: '' })
 
 // 커버 고르기 — 위 큰 미리보기 · 고른 곡의 앨범 커버 · 내 사진(내가 픽 커버로 올렸던 사진, 최신순) · 아래 확인 줄
 // current: 들어올 때의 커버 · picked: 여기서 고른 칸('' = 아직 안 고름 — 테두리 없음). 「내 사진」 맨 앞은 늘 + 칸(OS 앨범) — 사진이 있어도 남는다

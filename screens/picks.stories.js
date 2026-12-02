@@ -169,8 +169,7 @@ export const Picks = { name: 'Picks',
       // 길게 누르기 메뉴 — 어느 줄이든 닫힌다(신고·차단·수정·삭제는 기존 앱 로직, 시안 범위 밖)
       ['.ds-menu-sheet__row, .ds-menu-sheet__cancel, .dim', s => s.menu ? { menu: null } : undefined],
       // 커버 고르기 — 검수 차단 팝업
-      ['.ds-popup .ds-button--primary', (s, { later }) => s.popup === true ? closePopup(later, 'ios', x => go({ ...x, popup: false }, 'cover', { picked: '' })) : s.popup ? {} : undefined],   // 다른 사진 고르기 = 커버 고르기로
-      ['.ds-popup__decline', (s, { later }) => s.popup === true ? closePopup(later) : s.popup ? {} : undefined],
+      ['.ds-popup .ds-button--primary', (s, { later }) => s.popup === true ? closePopup(later, 'ios', x => go({ ...x, popup: false }, 'cover', { picked: '' })) : s.popup ? {} : undefined],   // 확인 = 커버 고르기로
       // 메인·전체보기
       ['.ds-section a', (s, { i }) => s.screen === 'list' ? go(s, 'all', { section: i ? 'new' : 'match' }) : s.screen === 'detail' ? go(s, 'all', { section: 'user', fromPick: s.pickId }) : undefined],
       ['.ds-pick-tile__fire', (s, { el }) => { const p = pickAt(s, el); return p && !p.mine ? patchPick(s, p.id, toggleFire) : {} }],
